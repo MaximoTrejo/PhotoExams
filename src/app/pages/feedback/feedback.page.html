@@ -115,6 +115,54 @@
         }
       </div>
 
+      <!-- PLANILLA ESTILO EXCEL: TEMA EVALUADO EN LA TARJETA | CÓMO LO APLICASTE | CORRECCIÓN SENCILLA -->
+      @if (feedback.topicGrid && feedback.topicGrid.length > 0) {
+        <ion-card class="surface-card feedback-card card-excel">
+          <ion-card-header class="feedback-card-header">
+            <div class="header-icon-wrap icon-excel">
+              <ion-icon name="grid-outline"></ion-icon>
+            </div>
+            <div>
+              <ion-card-subtitle>Resumen en planilla</ion-card-subtitle>
+              <ion-card-title>Temas evaluados en esta tarjeta</ion-card-title>
+            </div>
+          </ion-card-header>
+
+          <ion-card-content>
+            <div class="excel-table-wrapper">
+              <table class="excel-table" aria-label="Planilla de temas evaluados">
+                <thead>
+                  <tr class="excel-col-letters">
+                    <th class="row-num-col">#</th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>C</th>
+                  </tr>
+                  <tr class="excel-col-titles">
+                    <th class="row-num-col"></th>
+                    <th>Tema evaluado en la tarjeta</th>
+                    <th>Cómo lo aplicaste</th>
+                    <th>Corrección sencilla</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of feedback.topicGrid; track $index) {
+                    <tr>
+                      <td class="row-num-cell">{{ $index + 1 }}</td>
+                      <td class="cell-topic">
+                        <strong>{{ row.topic }}</strong>
+                      </td>
+                      <td class="cell-applied">{{ row.howApplied }}</td>
+                      <td class="cell-correction">{{ row.simpleCorrection }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+
       <!-- TARJETA PRINCIPAL: CORRECCIÓN PUNTUAL DE LA FOTO Y CADA PREGUNTA + FRASES SIMPLES Y VOCABULARIO -->
       @if (feedback.questionReviews && feedback.questionReviews.length > 0) {
         <ion-card class="surface-card feedback-card card-puntual">

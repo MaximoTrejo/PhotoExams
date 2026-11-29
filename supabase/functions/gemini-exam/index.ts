@@ -97,6 +97,12 @@ interface QuestionReviewItem {
   suggestedVocab: string[];
 }
 
+interface TopicEvaluationRow {
+  topic: string;
+  howApplied: string;
+  simpleCorrection: string;
+}
+
 interface StructuredFeedbackResponse {
   hasErrors: boolean;
   noErrorsMessage: string;
@@ -104,6 +110,7 @@ interface StructuredFeedbackResponse {
   aciertos: string[];
   sugerencias: FeedbackSuggestionItem[];
   questionReviews?: QuestionReviewItem[];
+  topicGrid?: TopicEvaluationRow[];
   transcript?: string;
   rawMarkdown?: string;
 }
@@ -265,9 +272,13 @@ Tu objetivo es darle una **corrección bien puntual** de la descripción de la f
    - **"correction"**: corrección puntual y directa en español sobre esa respuesta (si tuvo algún error gramatical muestra cómo decirlo bien en inglés, o si estuvo correcta indícalo y di cómo sonaría más natural).
    - **"simplePhrases"**: **2 o 3 pequeñas frases simples y cortas en inglés** (fáciles de recordar en el examen oral) que le servirían para responder o ampliar esa pregunta/descripción. Ejemplo: *"In the picture I can see two people working"*, *"He looks worried because he has a problem"*, *"Yes, I have had that dream two or three times"*.
    - **"suggestedVocab"**: **2 o 3 palabras o expresiones útiles en inglés con su significado corto en español entre paréntesis** ideales para esa foto o esa pregunta. Ejemplo: *"worried (preocupado)"*, *"in the background (al fondo)"*, *"get on well with (llevarse bien con)"*.
-3. En **"errores"**, lista únicamente los errores gramaticales reales que cometió (indicando frase original, versión corregida y explicación breve en español). Ignora typos menores.
-4. En **"aciertos"**, destaca de forma puntual lo que dijo bien en la descripción o en las preguntas.
-5. En **"sugerencias"**, brinda de 2 a 3 consejos prácticos con frases cortas simples ("example") y vocabulario útil.
+3. En la propiedad **"topicGrid"** (para mostrar una planilla estilo Excel), incluye entre 3 y 6 filas con cada **tema gramatical o de vocabulario evaluado en la tarjeta que hizo el estudiante** (ej. "Present Continuous (Acciones en la foto)", "Present Perfect (What has happened / How long)", "Used to / Past Simple (Hábitos del pasado)", "Should / Would (Dar consejos)", "Going to / Will (Futuro)", "Vocabulario de sentimientos / salud"):
+   - **"topic"**: el nombre del tema evaluado en esta tarjeta.
+   - **"howApplied"**: cómo lo aplicó el estudiante (cita la frase corta que dijo o indica si lo usó bien / qué estructura usó).
+   - **"simpleCorrection"**: la corrección de forma muy sencilla y directa (ej. "✅ ¡Bien aplicado! Estructura correcta." o "✏️ Decir: 'He has been there for two hours' (usar has been)").
+4. En **"errores"**, lista únicamente los errores gramaticales reales que cometió (indicando frase original, versión corregida y explicación breve en español). Ignora typos menores.
+5. En **"aciertos"**, destaca de forma puntual lo que dijo bien en la descripción o en las preguntas.
+6. En **"sugerencias"**, brinda de 2 a 3 consejos prácticos con frases cortas simples ("example") y vocabulario útil.
 
 **Partes / Preguntas evaluadas:**
 ${formattedQuestions}
@@ -282,6 +293,7 @@ ${syllabus}
 ${imageContext}
 
 Devuelve tu evaluación en formato JSON estructurado con las propiedades:
+- "topicGrid": lista de filas para la planilla estilo Excel ({ "topic", "howApplied", "simpleCorrection" }).
 - "questionReviews": lista de revisiones puntuales por cada parte respondida ({ "title", "studentAnswer", "correction", "simplePhrases", "suggestedVocab" }).
 - "hasErrors": booleano que indica si hubo errores gramaticales importantes.
 - "noErrorsMessage": mensaje motivador en español cuando no hay errores importantes.
@@ -737,6 +749,18 @@ IMPORTANT RULES:
       }
 
       const schemaProperties: Record<string, unknown> = {
+        topicGrid: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              topic: { type: 'STRING' },
+              howApplied: { type: 'STRING' },
+              simpleCorrection: { type: 'STRING' },
+            },
+            required: ['topic', 'howApplied', 'simpleCorrection'],
+          },
+        },
         questionReviews: {
           type: 'ARRAY',
           items: {
@@ -795,6 +819,7 @@ IMPORTANT RULES:
       };
 
       const requiredFields = [
+        'topicGrid',
         'questionReviews',
         'hasErrors',
         'noErrorsMessage',
@@ -864,6 +889,7 @@ IMPORTANT RULES:
         questionReviews: Array.isArray(parsed.questionReviews)
           ? parsed.questionReviews
           : [],
+        topicGrid: Array.isArray(parsed.topicGrid) ? parsed.topicGrid : [],
         transcript: (parsed.transcript || userAnswer || '').trim(),
         rawMarkdown,
       };

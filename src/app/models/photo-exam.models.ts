@@ -35,6 +35,12 @@ export interface QuestionReviewItem {
   suggestedVocab: string[];
 }
 
+export interface TopicEvaluationRow {
+  topic: string;
+  howApplied: string;
+  simpleCorrection: string;
+}
+
 export interface AiFeedback {
   hasErrors: boolean;
   noErrorsMessage: string;
@@ -42,6 +48,7 @@ export interface AiFeedback {
   aciertos: string[];
   sugerencias: FeedbackSuggestionItem[];
   questionReviews?: QuestionReviewItem[];
+  topicGrid?: TopicEvaluationRow[];
   transcript?: string;
   rawMarkdown?: string;
 }

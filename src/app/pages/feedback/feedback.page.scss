@@ -220,6 +220,90 @@
   }
 }
 
+/* Planilla estilo Excel */
+.card-excel {
+  border-top: 4px solid #16a34a;
+  .icon-excel {
+    background: #dcfce7;
+    color: #15803d;
+  }
+}
+
+.excel-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.excel-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 540px;
+  font-size: 0.88rem;
+
+  th,
+  td {
+    border: 1px solid #cbd5e1;
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+
+  .row-num-col,
+  .row-num-cell {
+    width: 34px;
+    text-align: center;
+    background: #f1f5f9;
+    color: #64748b;
+    font-weight: 700;
+    font-size: 0.78rem;
+    user-select: none;
+  }
+
+  .excel-col-letters th {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 8px;
+  }
+
+  .excel-col-titles th {
+    background: #ecfdf5;
+    color: #14532d;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  tbody tr:nth-child(even) td:not(.row-num-cell) {
+    background: #f8fafc;
+  }
+
+  .cell-topic {
+    width: 28%;
+    color: #0f172a;
+    background: #fcfdfd;
+  }
+
+  .cell-applied {
+    width: 34%;
+    color: #334155;
+    font-style: italic;
+  }
+
+  .cell-correction {
+    width: 38%;
+    color: #1e293b;
+    font-weight: 500;
+  }
+}
+
 .question-reviews-list {
   display: flex;
   flex-direction: column;

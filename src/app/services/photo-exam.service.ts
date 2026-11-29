@@ -15,6 +15,7 @@ import {
   QuestionReviewItem,
   SyllabusRecord,
   SyllabusUpsertPayload,
+  TopicEvaluationRow,
   TranscribeAudioResponse,
   VocabularyItem,
 } from '../models/photo-exam.models';
@@ -1115,6 +1116,38 @@ export class PhotoExamService {
           }))
       : [];
 
+    const rawTopicGrid: TopicEvaluationRow[] = Array.isArray(raw.topicGrid)
+      ? raw.topicGrid
+          .filter((row) => Boolean(row?.topic || row?.howApplied || row?.simpleCorrection))
+          .map((row) => ({
+            topic: String(row.topic || 'Tema de la tarjeta').trim(),
+            howApplied: String(row.howApplied || '-').trim(),
+            simpleCorrection: String(row.simpleCorrection || '').trim(),
+          }))
+      : [];
+
+    const fallbackTopicGrid: TopicEvaluationRow[] =
+      rawTopicGrid.length > 0
+        ? rawTopicGrid
+        : questionReviews.length > 0
+          ? questionReviews.map((qr) => ({
+              topic: qr.title,
+              howApplied: qr.studentAnswer || 'Respondido en la práctica',
+              simpleCorrection: qr.correction,
+            }))
+          : [
+              ...errores.map((err) => ({
+                topic: 'Gramática / Estructura evaluada',
+                howApplied: `"${err.original}"`,
+                simpleCorrection: `Decir: "${err.corrected}" (${err.explanation})`,
+              })),
+              ...aciertos.map((ac) => ({
+                topic: 'Tema aplicado correctamente',
+                howApplied: ac,
+                simpleCorrection: '✅ ¡Bien aplicado!',
+              })),
+            ];
+
     return {
       hasErrors: Boolean(errores.length > 0),
       noErrorsMessage:
@@ -1124,6 +1157,7 @@ export class PhotoExamService {
       aciertos,
       sugerencias,
       questionReviews,
+      topicGrid: fallbackTopicGrid,
       transcript: raw.transcript?.trim(),
       rawMarkdown: raw.rawMarkdown,
     };

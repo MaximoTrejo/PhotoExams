@@ -33,6 +33,7 @@ import {
   refreshOutline,
   timeOutline,
   chatbubbleEllipsesOutline,
+  gridOutline,
 } from 'ionicons/icons';
 import {
   ActivePracticeSession,
@@ -99,6 +100,7 @@ export class FeedbackPage implements OnInit, ViewWillEnter {
       refreshOutline,
       timeOutline,
       chatbubbleEllipsesOutline,
+      gridOutline,
     });
   }
 
