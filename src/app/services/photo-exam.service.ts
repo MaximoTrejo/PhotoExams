@@ -588,27 +588,40 @@ export class PhotoExamService {
       return isFemale ? 'What is she doing?' : 'What is he doing?';
     }
 
-    // 2. "What advice would you give..." o "What should he/she/they do..."
-    if (
-      /^what\s+advice\s+would\s+you\s+give\b/i.test(q) ||
-      /\bwhat\s+should(n't|\s+not)?\b/i.test(q)
-    ) {
+    // 2. "What advice would you give..." o "What should / shouldn't..."
+    if (/^what\s+advice\s+would\s+you\s+give\b/i.test(q)) {
       if (isPlural || /\bthem\b/i.test(q)) {
-        return 'What should they do now? What advice would you give them?';
+        return 'What advice would you give them?';
       }
-      return isFemale
-        ? 'What should she do now? What advice would you give her?'
-        : 'What should he do now? What advice would you give him?';
+      return isFemale ? 'What advice would you give her?' : 'What advice would you give him?';
     }
 
-    // 2b. "What must / mustn't / have to..."
-    if (/\b(must|mustn't|have\s+to|has\s+to)\b/i.test(q)) {
+    if (/\bwhat\s+should\b/i.test(q)) {
       if (isPlural) {
-        return "What must they do in this place? What mustn't they do there?";
+        return "What should / shouldn't they do?";
+      }
+      return isFemale ? "What should / shouldn't she do?" : "What should / shouldn't he do?";
+    }
+
+    // 2b. "What rules are there?" / "What must / mustn't..." / "What does he/she have to do?"
+    if (/\bwhat\s+rules\b/i.test(q)) {
+      return 'What rules are there?';
+    }
+
+    if (/\b(must|mustn't)\b/i.test(q)) {
+      if (isPlural) {
+        return "What must / mustn't they do there?";
       }
       return isFemale
-        ? "What must she do in this place? What mustn't she do there?"
-        : "What must he do in this place? What mustn't he do there?";
+        ? "What must / mustn't she do there?"
+        : "What must / mustn't he do there?";
+    }
+
+    if (/\b(have\s+to|has\s+to)\b/i.test(q)) {
+      if (isPlural) {
+        return 'What do they have to do?';
+      }
+      return isFemale ? 'What does she have to do?' : 'What does he have to do?';
     }
 
     // 3. "What will happen if they don't stop laughing...?" -> "What will happen next?" / "What will happen later?"
@@ -737,38 +750,50 @@ export class PhotoExamService {
   }
 
   /**
-   * Garantiza que la tarjeta tenga 7 preguntas guía variadas sobre la imagen y que SIEMPRE
-   * incluya preguntas para practicar con "should" (consejo) y con "must / mustn't" (obligación/reglas),
-   * adaptadas automáticamente a si en la foto hay un grupo (they), una mujer (she) o un hombre (he).
+   * Garantiza que la tarjeta tenga 7 preguntas guía cortas y básicas sobre la imagen y que SIEMPRE
+   * incluya preguntas simples con "should / advice" y con "rules / must / have to",
+   * adaptadas únicamente a si en la foto hay un grupo (they), una mujer (she) o un hombre (he).
    */
   private enrichPictureQuestionsWithShouldAndMust(questions: string[]): string[] {
     const joined = questions.join(' ');
     const isPlural = /\b(they|them|their|people)\b/i.test(joined);
     const isFemale = !isPlural && /\b(she|her|woman)\b/i.test(joined);
 
-    const shouldQuestion = isPlural
-      ? 'What should they do now? What advice would you give them?'
+    const shouldOptions = isPlural
+      ? ["What should / shouldn't they do?", 'What advice would you give them?']
       : isFemale
-        ? 'What should she do now? What advice would you give her?'
-        : 'What should he do now? What advice would you give him?';
+        ? ["What should / shouldn't she do?", 'What advice would you give her?']
+        : ["What should / shouldn't he do?", 'What advice would you give him?'];
 
-    const mustQuestion = isPlural
-      ? "What must they do in this place? What mustn't they do there?"
+    const rulesAndMustOptions = isPlural
+      ? [
+          'What rules are there?',
+          "What must / mustn't they do there?",
+          'What do they have to do?',
+        ]
       : isFemale
-        ? "What must she do in this place? What mustn't she do there?"
-        : "What must he do in this place? What mustn't he do there?";
+        ? [
+            'What rules are there?',
+            "What must / mustn't she do there?",
+            'What does she have to do?',
+          ]
+        : [
+            'What rules are there?',
+            "What must / mustn't he do there?",
+            'What does he have to do?',
+          ];
 
     const usedToOrPastQuestion = isPlural
-      ? 'How was their life different in the past? What did they use to do?'
+      ? 'What did they use to do when they were younger?'
       : isFemale
-        ? 'How was her life different in the past? What did she use to do when she was younger?'
-        : 'How was his life different in the past? What did he use to do when he was younger?';
+        ? 'What did she use to do when she was younger?'
+        : 'What did he use to do when he was younger?';
 
     const futureQuestion = isPlural
-      ? 'What are they going to do after this? What will happen next?'
+      ? 'What will happen later?'
       : isFemale
-        ? 'What is she going to do after this? What will happen next?'
-        : 'What is he going to do after this? What will happen next?';
+        ? 'What is she going to do after this?'
+        : 'What is he going to do after this?';
 
     const unique: string[] = [];
     for (const q of questions) {
@@ -777,19 +802,30 @@ export class PhotoExamService {
       }
     }
 
-    if (!unique.some((q) => /\bshould\b/i.test(q))) {
-      unique.push(shouldQuestion);
+    // Asegurar al menos una de should / advice
+    if (!unique.some((q) => /\b(should|advice)\b/i.test(q))) {
+      const pickShould = shouldOptions[Math.floor(Math.random() * shouldOptions.length)];
+      unique.push(pickShould);
     }
 
-    if (!unique.some((q) => /\b(must|mustn't|have to|has to)\b/i.test(q))) {
-      unique.push(mustQuestion);
+    // Asegurar "What rules are there?" o "What must / mustn't..."
+    if (!unique.some((q) => /\b(rules|must|mustn't|have to|has to)\b/i.test(q))) {
+      // Priorizamos "What rules are there?" y las variantes cortas con must
+      const pickRules =
+        Math.random() < 0.6
+          ? 'What rules are there?'
+          : rulesAndMustOptions[1];
+      unique.push(pickRules);
     }
 
     if (unique.length < 7 && !unique.some((q) => /\b(use to|different in the past)\b/i.test(q))) {
       unique.push(usedToOrPastQuestion);
     }
 
-    if (unique.length < 7 && !unique.some((q) => /\b(going to|will happen|plans for the weekend)\b/i.test(q))) {
+    if (
+      unique.length < 7 &&
+      !unique.some((q) => /\b(going to|will happen|plans for the weekend)\b/i.test(q))
+    ) {
       unique.push(futureQuestion);
     }
 

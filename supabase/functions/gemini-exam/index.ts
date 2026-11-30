@@ -196,27 +196,32 @@ B) "personalQuestions": Exactamente 4 preguntas personales dirigidas al estudian
 C) "vocabulary": Exactamente 3 palabras o expresiones cortas de vocabulario útiles para describir esta foto.
 
 **REGLA ESTRICTA PARA "questions" (1. Talk about the picture):**
-- Las preguntas deben ser CORTAS y GENERALES exactamente como en las tarjetas impresas del examen.
-- SOLO adapta el pronombre o sujeto según quién aparezca en la foto ("he", "she", "they", "the man", "the woman", "his wife", "her husband", "his/her friend").
+- Las preguntas deben ser MUY CORTAS, BÁSICAS y GENERALES exactamente como en las tarjetas impresas del examen.
+- SOLO adapta el pronombre o sujeto según quién aparezca en la foto ("he", "she", "they", "the man", "the woman", "his wife", "her husband").
 - SIEMPRE incluye entre las 7 preguntas de la imagen:
-  1) Una pregunta con **SHOULD** (ej. "What should he/she/they do now? What advice would you give him/her/them?").
-  2) Una pregunta con **MUST / MUSTN'T** (ej. "What must he/she/they do in this place? What mustn't they do there?").
+  1) Una pregunta básica de consejo con **SHOULD / ADVICE**:
+     - "What advice would you give him?" / "What advice would you give her?" / "What advice would you give them?"
+     - o "What should / shouldn't he do?" / "What should / shouldn't she do?" / "What should / shouldn't they do?"
+  2) Una pregunta básica de reglas u obligación con **RULES / MUST**:
+     - "What rules are there?"
+     - o "What must / mustn't he do there?" / "What must / mustn't she do there?" / "What must / mustn't they do there?"
+     - o "What does he/she have to do?" / "What do they have to do?"
 - PROHIBIDO agregar objetos específicos de la foto o situaciones inventadas dentro de la pregunta.
-  - INCORRECTO: "What are they doing with the laptop?" -> CORRECTO: "What are they doing?"
-  - INCORRECTO: "What advice would you give them if they have to finish a project today?" -> CORRECTO: "What should they do now? What advice would you give them?"
-  - INCORRECTO: "What will happen if they don't stop laughing?" -> CORRECTO: "What will happen next?" o "What will happen later?"
 
-**A. BANCO OFICIAL DE PREGUNTAS GENERALES DE LA IMAGEN (elige 7 que cubran distintos tiempos verbales + should + must, adaptando solo he/she/they/the man/the woman):**
+**A. BANCO OFICIAL DE PREGUNTAS GENERALES DE LA IMAGEN (usa estas plantillas cortas exactas adaptando solo he/she/they/the man/the woman):**
 - "Who is she? Where is she?" / "Who is he? Where is he?" / "Who are they? Where are they?"
 - "What does he look like?" / "What does she look like?" / "Describe the person in the picture."
 - "What are they doing?" / "What is he doing?" / "What is she doing?"
 - "How is the man feeling? What has happened?" / "How is she feeling? What has happened to her?" / "How are they feeling?"
 - "How long has he been there?" / "How long has she been there?" / "How long have they been there?"
-- "How was his life different in the past? What did he use to do when he was younger?" / "How was her life different in the past? What did she use to do when she was younger?"
-- "What should he do now? What advice would you give him?" / "What should she do now? What advice would you give her?" / "What should they do now? What advice would you give them?"
-- "What must he do in this place? What mustn't he do there?" / "What must she do in this place? What mustn't she do there?" / "What must they do in this place? What mustn't they do there?"
-- "What is he going to do after this? What will happen next?" / "What is she going to do after this? What will happen next?" / "What are they going to do after this? What will happen later?"
-- "What is his wife going to do?" / "What is her husband going to do?" / "What are their plans for the weekend?"
+- "How was his life different in the past?" / "What did he/she use to do when he/she was younger?"
+- "What advice would you give him?" / "What advice would you give her?" / "What advice would you give them?"
+- "What should / shouldn't he do?" / "What should / shouldn't she do?" / "What should / shouldn't they do?"
+- "What rules are there?"
+- "What must / mustn't he do there?" / "What must / mustn't she do there?" / "What must / mustn't they do there?"
+- "What does he/she have to do?" / "What do they have to do?"
+- "What is he/she going to do after this?" / "What is his wife going to do?" / "What are his/her plans for the weekend?"
+- "What will happen next?" / "What will happen later?"
 
 **B. BANCO DE PREGUNTAS PERSONALES REALES DE EXAMEN (incluye 2 o 3 de esta lista, especialmente las primeras 6, y 1 o 2 generadas del mismo estilo según el resumen):**
 1. "Have you ever had the same dream more than once? Describe it."
