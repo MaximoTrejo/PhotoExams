@@ -391,7 +391,7 @@ export class PracticePage implements OnInit, OnDestroy, ViewWillEnter, ViewWillL
       if (
         !forceNewPractice &&
         existingSession &&
-        existingSession.questions.length === 5 &&
+        existingSession.questions.length >= 5 &&
         existingSession.syllabusContent === this.syllabusContent &&
         !existingSession.feedback
       ) {

@@ -43,8 +43,10 @@ export class PhotoExamService {
 4. Past Habits & Changes (Past Simple & Used to):
    - How was his/her life different in the past?
    - What did he/she use to do when he/she was younger? (He/she used to...).
-5. Advice & Future Plans (Should / Would / Going to / Will):
-   - What advice would you give him/her? (I would advise him to..., He should...).
+5. Advice, Obligation & Rules (Should / Shouldn't / Must / Mustn't / Have to):
+   - What should he/she/they do now? What advice would you give him/her/them? (He/she should..., I would advise him to...).
+   - What must he/she/they do in this place? What mustn't they do there? What rules must they follow? (They must..., They mustn't..., He has to...).
+6. Future Plans & Predictions (Going to / Will):
    - What is he/she going to do after this? What is his wife / her friend going to do?
    - What are his/her plans for the weekend? What will happen next / later?`;
 
@@ -586,12 +588,27 @@ export class PhotoExamService {
       return isFemale ? 'What is she doing?' : 'What is he doing?';
     }
 
-    // 2. "What advice would you give them if they have to finish a project today?" -> "What advice would you give them?"
-    if (/^what\s+advice\s+would\s+you\s+give\b/i.test(q)) {
+    // 2. "What advice would you give..." o "What should he/she/they do..."
+    if (
+      /^what\s+advice\s+would\s+you\s+give\b/i.test(q) ||
+      /\bwhat\s+should(n't|\s+not)?\b/i.test(q)
+    ) {
       if (isPlural || /\bthem\b/i.test(q)) {
-        return 'What advice would you give them?';
+        return 'What should they do now? What advice would you give them?';
       }
-      return isFemale ? 'What advice would you give her?' : 'What advice would you give him?';
+      return isFemale
+        ? 'What should she do now? What advice would you give her?'
+        : 'What should he do now? What advice would you give him?';
+    }
+
+    // 2b. "What must / mustn't / have to..."
+    if (/\b(must|mustn't|have\s+to|has\s+to)\b/i.test(q)) {
+      if (isPlural) {
+        return "What must they do in this place? What mustn't they do there?";
+      }
+      return isFemale
+        ? "What must she do in this place? What mustn't she do there?"
+        : "What must he do in this place? What mustn't he do there?";
     }
 
     // 3. "What will happen if they don't stop laughing...?" -> "What will happen next?" / "What will happen later?"
@@ -720,6 +737,66 @@ export class PhotoExamService {
   }
 
   /**
+   * Garantiza que la tarjeta tenga 7 preguntas guía variadas sobre la imagen y que SIEMPRE
+   * incluya preguntas para practicar con "should" (consejo) y con "must / mustn't" (obligación/reglas),
+   * adaptadas automáticamente a si en la foto hay un grupo (they), una mujer (she) o un hombre (he).
+   */
+  private enrichPictureQuestionsWithShouldAndMust(questions: string[]): string[] {
+    const joined = questions.join(' ');
+    const isPlural = /\b(they|them|their|people)\b/i.test(joined);
+    const isFemale = !isPlural && /\b(she|her|woman)\b/i.test(joined);
+
+    const shouldQuestion = isPlural
+      ? 'What should they do now? What advice would you give them?'
+      : isFemale
+        ? 'What should she do now? What advice would you give her?'
+        : 'What should he do now? What advice would you give him?';
+
+    const mustQuestion = isPlural
+      ? "What must they do in this place? What mustn't they do there?"
+      : isFemale
+        ? "What must she do in this place? What mustn't she do there?"
+        : "What must he do in this place? What mustn't he do there?";
+
+    const usedToOrPastQuestion = isPlural
+      ? 'How was their life different in the past? What did they use to do?'
+      : isFemale
+        ? 'How was her life different in the past? What did she use to do when she was younger?'
+        : 'How was his life different in the past? What did he use to do when he was younger?';
+
+    const futureQuestion = isPlural
+      ? 'What are they going to do after this? What will happen next?'
+      : isFemale
+        ? 'What is she going to do after this? What will happen next?'
+        : 'What is he going to do after this? What will happen next?';
+
+    const unique: string[] = [];
+    for (const q of questions) {
+      if (!unique.includes(q)) {
+        unique.push(q);
+      }
+    }
+
+    if (!unique.some((q) => /\bshould\b/i.test(q))) {
+      unique.push(shouldQuestion);
+    }
+
+    if (!unique.some((q) => /\b(must|mustn't|have to|has to)\b/i.test(q))) {
+      unique.push(mustQuestion);
+    }
+
+    if (unique.length < 7 && !unique.some((q) => /\b(use to|different in the past)\b/i.test(q))) {
+      unique.push(usedToOrPastQuestion);
+    }
+
+    if (unique.length < 7 && !unique.some((q) => /\b(going to|will happen|plans for the weekend)\b/i.test(q))) {
+      unique.push(futureQuestion);
+    }
+
+    return unique.slice(0, 7);
+  }
+
+  /**
    * Solicita 5 preguntas de la imagen + 4 preguntas personales + 3 palabras de vocabulario a Gemini.
    */
   public async generateQuestions(
@@ -766,16 +843,17 @@ export class PhotoExamService {
       );
     }
 
-    const cleanedQuestions = data.questions
+    const normalizedBase = data.questions
       .map((q) => this.normalizeGeneralPictureQuestion(String(q).trim()))
-      .filter((q) => q.length > 0)
-      .slice(0, 5);
+      .filter((q) => q.length > 0);
 
-    if (cleanedQuestions.length < 5) {
+    if (normalizedBase.length < 4) {
       throw new Error(
-        'Se recibieron menos de cinco preguntas. Por favor, vuelve a intentar generar las preguntas.'
+        'Se recibieron muy pocas preguntas. Por favor, vuelve a intentar generar las preguntas.'
       );
     }
+
+    const cleanedQuestions = this.enrichPictureQuestionsWithShouldAndMust(normalizedBase);
 
     const rawPersonal = Array.isArray(data.personalQuestions)
       ? data.personalQuestions
