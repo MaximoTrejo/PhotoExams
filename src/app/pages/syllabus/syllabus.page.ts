@@ -207,13 +207,13 @@ export class SyllabusPage implements OnInit, ViewWillEnter {
   }
 
   /**
-   * Carga un resumen de ejemplo escolar para facilitar las pruebas.
+   * Carga el resumen completo de LEVEL 5 (Units 1A–5B) para guardarlo con un clic.
    */
   public loadSampleNotes(): void {
-    this.syllabusContent = this.sampleSyllabus;
+    this.syllabusContent = this.photoExamService.getDefaultLevel5Syllabus();
     this.errorMessage = null;
     this.statusMessage =
-      'Se cargó un ejemplo de apuntes de inglés. Haz clic en "Guardar Resumen" para almacenarlo en Supabase.';
+      'Se cargó tu resumen completo de Level 5 (Units 1A–5B). Haz clic en "Guardar Resumen" para actualizarlo en Supabase.';
   }
 
   /**

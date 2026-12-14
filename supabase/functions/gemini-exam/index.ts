@@ -186,65 +186,79 @@ async function resolveImageInlineData(
  * C) 3 palabras de vocabulario ("vocabulary") útiles para la escena.
  */
 function buildQuestionsPrompt(syllabus: string, imageContext: string): string {
-  return `Actúa como un examinador de inglés en un examen oral ("1) Talk about the picture" + "2) Answer these questions").
-Observa la fotografía adjunta únicamente para identificar:
-- Si aparece un hombre solo ("he" / "the man"), una mujer sola ("she" / "the woman"), una pareja ("he/she" + "his wife" / "her husband") o un grupo de personas ("they").
+  return `Actúa como un examinador de inglés de LEVEL 5 (English File Intermediate, Units 1A–5B) preparando una tarjeta real de examen oral ("1) Talk about the picture" + "2) Answer these questions").
+Observa la fotografía adjunta para identificar quiénes aparecen (ej. a man, a woman, a girl, a boy, a couple, two friends, chefs, customers, a cyclist, a group of people) y el contexto general (ej. restaurant, kitchen, supermarket, shop, street, office, home, sports).
 
 Tu objetivo es devolver en un único JSON:
-A) "questions": Exactamente 7 preguntas GENERALES sobre la fotografía tomadas del BANCO OFICIAL DE PREGUNTAS DE LA IMAGEN (incluyendo SIEMPRE una pregunta con "should" y una con "must / mustn't").
-B) "personalQuestions": Exactamente 4 preguntas personales dirigidas al estudiante ("you"), priorizando las del BANCO DE PREGUNTAS PERSONALES REALES y combinando con alguna variante del mismo estilo según los temas del resumen.
-C) "vocabulary": Exactamente 3 palabras o expresiones cortas de vocabulario útiles para describir esta foto.
+A) "questions": Exactamente 5 preguntas CORTAS y NATURALES sobre la fotografía, al estilo exacto de las tarjetas impresas de LEVEL 5, cubriendo distintas estructuras gramaticales del nivel (Past Perfect / Narrative Tenses, Present Perfect Simple/Continuous + yet/for/since, Modals should/shouldn't o must/mustn't, Future going to/will, Ability be able to, Personality/Feelings).
+B) "personalQuestions": Exactamente 5 preguntas personales dirigidas al estudiante ("you"), combinando 3 o 4 preguntas del BANCO OFICIAL DE LEVEL 5 y 1 o 2 variantes del mismo estilo basadas en las unidades 1A–5B del resumen.
+C) "vocabulary": Exactamente 3 palabras o expresiones útiles de las unidades 1A–5B (ej. food, personality, money, strong adjectives, transport, manners, -ed/-ing adjectives, sports, relationships) que sirvan para describir esta foto.
 
-**REGLA ESTRICTA PARA "questions" (1. Talk about the picture):**
-- Las preguntas deben ser MUY CORTAS, BÁSICAS y GENERALES exactamente como en las tarjetas impresas del examen.
-- SOLO adapta el pronombre o sujeto según quién aparezca en la foto ("he", "she", "they", "the man", "the woman", "his wife", "her husband").
-- SIEMPRE incluye entre las 7 preguntas de la imagen:
-  1) Una pregunta básica de consejo con **SHOULD / ADVICE**:
-     - "What advice would you give him?" / "What advice would you give her?" / "What advice would you give them?"
-     - o "What should / shouldn't he do?" / "What should / shouldn't she do?" / "What should / shouldn't they do?"
-  2) Una pregunta básica de reglas u obligación con **RULES / MUST**:
-     - "What rules are there?"
-     - o "What must / mustn't he do there?" / "What must / mustn't she do there?" / "What must / mustn't they do there?"
-     - o "What does he/she have to do?" / "What do they have to do?"
-- PROHIBIDO agregar objetos específicos de la foto o situaciones inventadas dentro de la pregunta.
+**A. MODELOS REALES DE PREGUNTAS DE LA IMAGEN (LEVEL 5 — elige 5 variadas adaptando solo el sujeto y el lugar básico que se ve en la foto):**
+- Past Perfect / Narrative Tenses (5A):
+  - "What had they done before the picture was taken?" / "What had they done before they arrived at the shop / supermarket?" / "What had he/she done before...?"
+  - "Why was he/she there? What was he/she doing?" / "What was on his/her mind? How did he/she feel?"
+  - "What did they do afterwards?"
+- Present Perfect Simple & Continuous (2A / 2B):
+  - "What has he/she done?" / "What have and haven't they done yet?"
+  - "What have they been doing?" / "What has he/she been doing?"
+  - "How long have they been there?" / "How long has he/she been there?"
+- Personality, Feelings & General Context (1A / 1B / 3A / 4B):
+  - "How is he/she feeling?" / "How are they feeling?"
+  - "Can you describe his/her personality?"
+  - "How long did it take him/her to get there?"
+  - (Solo si hay comida/restaurante/mercado): "What kind of food do you think they are preparing?" / "What kind of food can you buy in that place?"
+- Modals — Advice, Obligation & Rules (4A):
+  - "What should / shouldn't he/she/they do?"
+  - "What must / mustn't he/she/they do there?"
+- Future & Ability (1B / 4B):
+  - "How is he/she going to pay? Why?" / "How are they going to pay? Why?" (solo si están comprando/comiendo afuera)
+  - "What is he/she going to do next?" / "What are they going to do afterwards?" / "What are their plans for the evening?"
+  - "What will he/she/they be able to do in the future?"
+  - "What will happen next?"
 
-**A. BANCO OFICIAL DE PREGUNTAS GENERALES DE LA IMAGEN (usa estas plantillas cortas exactas adaptando solo he/she/they/the man/the woman):**
-- "Who is she? Where is she?" / "Who is he? Where is he?" / "Who are they? Where are they?"
-- "What does he look like?" / "What does she look like?" / "Describe the person in the picture."
-- "What are they doing?" / "What is he doing?" / "What is she doing?"
-- "How is the man feeling? What has happened?" / "How is she feeling? What has happened to her?" / "How are they feeling?"
-- "How long has he been there?" / "How long has she been there?" / "How long have they been there?"
-- "How was his life different in the past?" / "What did he/she use to do when he/she was younger?"
-- "What advice would you give him?" / "What advice would you give her?" / "What advice would you give them?"
-- "What should / shouldn't he do?" / "What should / shouldn't she do?" / "What should / shouldn't they do?"
-- "What rules are there?"
-- "What must / mustn't he do there?" / "What must / mustn't she do there?" / "What must / mustn't they do there?"
-- "What does he/she have to do?" / "What do they have to do?"
-- "What is he/she going to do after this?" / "What is his wife going to do?" / "What are his/her plans for the weekend?"
-- "What will happen next?" / "What will happen later?"
-
-**B. BANCO DE PREGUNTAS PERSONALES REALES DE EXAMEN (incluye 2 o 3 de esta lista, especialmente las primeras 6, y 1 o 2 generadas del mismo estilo según el resumen):**
-1. "Have you ever had the same dream more than once? Describe it."
-2. "What kind of people do you get on with? Why?"
-3. "Are you studying anything at the moment? How long have you studied that? When did you start?"
-4. "Tell us about your past habits."
-5. "What should you do when you have a headache, a stomachache or a cough?"
-6. "How long have you studied English? Where did you start studying?"
-7. "Do you dream regularly? Do you remember your dreams?"
-8. "What will you do if someone phones you during the English class?"
-9. "When was the last time you went to the doctor's? Why?"
-10. "Why are you studying English?"
-11. "Are you more of an optimist or a pessimist?"
-12. "What rules are there at the place where you work?"
-13. "Tell us about something you are excellent at and something you are terrible at doing."
-14. "Tell us two tips for someone who is starting a new job next Monday."
+**B. BANCO OFICIAL DE PREGUNTAS PERSONALES DE LEVEL 5 (Cards reales 1, 1A, 1B, 3, 7, 8, 9 + Resumen 1A–5B):**
+1. "Have you ever been to or watched a professional sporting event?"
+2. "What do you do when you are really bored?"
+3. "Men and women can never be equal. What do you think?"
+4. "What is the best memory you have of your family doing something together?"
+5. "What kind of songs did you use to listen to when you were a teenager?"
+6. "Why are manners important? What do you think are some good manners?"
+7. "Sports people earn too much money. What do you think?"
+8. "What's the most embarrassing thing you've ever done? Or what's the silliest thing you've ever said to someone?"
+9. "What is your best friend like?"
+10. "Talk about three things you want to do right now."
+11. "What things are frightening for kids? Were you frightened by them?"
+12. "What's the most disgusting food you've ever eaten?"
+13. "What sport or game did you use to play but you have given up?"
+14. "How long does it take you to get to work from home?"
+15. "Have you ever had to take vitamins or food supplements?"
+16. "Have you ever saved money for a long time to buy something special?"
+17. "What responsibilities do university students have?"
+18. "What should you do if you have a headache?"
+19. "Is it better to study English in a face-to-face class or online? Why?"
+20. "What kind of food did you use to like when you were a child?"
+21. "How long have you known your closest friend? When and where did you meet him/her?"
+22. "Do you prefer shopping online or in person at a physical store? Why?"
+23. "What activities do you find most tiring at home or work?"
+24. "What food or drink did you use to hate as a child?"
+25. "Is there anything you have tried to do but have never been able to learn?"
+26. "Talk about what you must and mustn't do before taking a plane."
+27. "Can you describe the last time you ate out?"
+28. "What shouldn't you do before going to bed?"
+29. "How has your personality changed over the years? What specific aspects have changed the most?"
+30. "What kind of free time activities did you use to do when you were younger?"
+31. "Which bad manners annoy you the most? What do you do when you see them?"
+32. "Tell me something you mustn't do in a cinema or while driving."
+33. "Tell me something you don't have to do on holiday or if you shop online."
+34. "What things did you use to do with your parents, but don't do any more?"
 
 **C. INSTRUCCIONES PARA LAS 3 PALABRAS DE VOCABULARIO ("vocabulary"):**
-1. Elige 3 palabras o frases útiles en inglés relacionadas directamente con lo que se ve en la foto.
+1. Elige 3 palabras o frases útiles de LEVEL 5 (Units 1A–5B) relacionadas directamente con lo que se ve en la foto.
 2. Cada objeto debe tener "word" (en inglés), "meaning" (traducción breve en español) y "example" (oración corta en inglés sobre la foto).
 
 **Formato de salida:**
-Devuelve exclusivamente un objeto JSON válido con las propiedades "questions" (7 strings), "personalQuestions" (4 strings) y "vocabulary" (3 objetos).
+Devuelve exclusivamente un objeto JSON válido con las propiedades "questions" (5 strings), "personalQuestions" (5 strings) y "vocabulary" (3 objetos).
 
 **Resumen de gramática y vocabulario del estudiante:**
 ${syllabus}
@@ -254,7 +268,7 @@ ${imageContext}`;
 }
 
 /**
- * Construye el prompt exacto de la sección 7.1 para corregir la respuesta del estudiante.
+ * Construye el prompt para corregir la respuesta del estudiante de LEVEL 5.
  */
 function buildEvaluationPrompt(
   questions: string[],
@@ -266,25 +280,25 @@ function buildEvaluationPrompt(
     .map((q, idx) => `${idx + 1}. ${q}`)
     .join('\n');
 
-  return `Actúa como un profesor de inglés práctico y directo que corrige a un estudiante para su examen oral ("1) Talk about the picture" + "2) Answer these questions").
+  return `Actúa como un profesor de inglés de LEVEL 5 (English File Intermediate, Units 1A–5B) práctico y directo que corrige a un estudiante para su examen oral ("1) Talk about the picture" + "2) Answer these questions").
 
-Tu objetivo es darle una **corrección bien puntual** de la descripción de la foto y de **cada pregunta que respondió**, acompañada de **pequeñas frases simples en inglés** que lo ayuden a responder con facilidad y **vocabulario sugerido**.
+Tu objetivo es darle una **corrección bien puntual** de la descripción de la foto y de **cada pregunta que respondió**, acompañada de **pequeñas frases simples en inglés** que lo ayuden a responder con facilidad y **vocabulario sugerido** de las unidades 1A–5B.
 
 **Instrucciones clave:**
 1. Sé **puntual y concreto**: analiza por separado la descripción de la foto ("1) Talk about the picture") y cada una de las preguntas personales ("Question 1", "Question 2", etc.) que el estudiante haya respondido.
 2. En la propiedad **"questionReviews"**, crea un objeto por cada parte/pregunta respondida por el estudiante:
-   - **"title"**: el nombre claro de esa parte (ej. "1) Talk about the picture" o "Question 1: Have you ever had the same dream more than once? Describe it.").
+   - **"title"**: el nombre claro de esa parte (ej. "1) Talk about the picture" o "Question 1: Have you ever saved money to buy something special?").
    - **"studentAnswer"**: lo que el estudiante dijo o escribió para esa parte en inglés.
    - **"correction"**: corrección puntual y directa en español sobre esa respuesta (si tuvo algún error gramatical muestra cómo decirlo bien en inglés, o si estuvo correcta indícalo y di cómo sonaría más natural).
-   - **"simplePhrases"**: **2 o 3 pequeñas frases simples y cortas en inglés** (fáciles de recordar en el examen oral) que le servirían para responder o ampliar esa pregunta/descripción. Ejemplo: *"In the picture I can see two people working"*, *"He looks worried because he has a problem"*, *"Yes, I have had that dream two or three times"*.
-   - **"suggestedVocab"**: **2 o 3 palabras o expresiones útiles en inglés con su significado corto en español entre paréntesis** ideales para esa foto o esa pregunta. Ejemplo: *"worried (preocupado)"*, *"in the background (al fondo)"*, *"get on well with (llevarse bien con)"*.
-3. En la propiedad **"topicGrid"** (para mostrar una planilla estilo Excel), incluye entre 3 y 6 filas con cada **tema gramatical o de vocabulario evaluado en la tarjeta que hizo el estudiante** (ej. "Present Continuous (Acciones en la foto)", "Present Perfect (What has happened / How long)", "Used to / Past Simple (Hábitos del pasado)", "Should / Would (Dar consejos)", "Going to / Will (Futuro)", "Vocabulario de sentimientos / salud"):
-   - **"topic"**: el nombre del tema evaluado en esta tarjeta.
-   - **"howApplied"**: cómo lo aplicó el estudiante (cita la frase corta que dijo o indica si lo usó bien / qué estructura usó).
-   - **"simpleCorrection"**: la corrección de forma muy sencilla y directa (ej. "✅ ¡Bien aplicado! Estructura correcta." o "✏️ Decir: 'He has been there for two hours' (usar has been)").
+   - **"simplePhrases"**: **2 o 3 pequeñas frases simples y cortas en inglés** (fáciles de recordar en el examen oral) aplicando gramática de Level 5 (Past Perfect, Present Perfect Continuous, used to, be able to, should/must, going to/will, -ed/-ing).
+   - **"suggestedVocab"**: **2 o 3 palabras o expresiones útiles de Level 5 en inglés con su significado corto en español entre paréntesis** ideales para esa foto o esa pregunta. Ejemplo: *"exhausted (agotado)"*, *"get on well with (llevarse bien con)"*, *"afford (poder pagar)"*, *"bad manners (malos modales)"*.
+3. En la propiedad **"topicGrid"** (para mostrar una planilla estilo Excel), incluye entre 3 y 6 filas con cada **tema de LEVEL 5 (1A–5B) evaluado en la tarjeta que hizo el estudiante** (ej. "1A Present Simple / Continuous", "1B Future Forms (going to / will)", "2A Present Perfect vs Past Simple (yet / ever)", "2B Present Perfect Continuous (for / since)", "3A Comparatives & Superlatives", "3B Articles (a/an/the)", "4A Obligation & Advice (must / have to / should)", "4B Ability (can / could / be able to)", "5A Narrative Tenses (Past Perfect / Continuous)", "5B Past & Present Habits (used to / usually)", o "Vocabulario de la unidad"):
+   - **"topic"**: el nombre del tema de Level 5 evaluado en esta tarjeta.
+   - **"howApplied"**: cómo lo aplicó el estudiante (cita la frase corta que dijo o indica qué estructura usó).
+   - **"simpleCorrection"**: la corrección de forma muy sencilla y directa (ej. "✅ ¡Bien aplicado! Estructura correcta." o "✏️ Decir: 'Before they arrived, they had bought...' (usar had + participio)").
 4. En **"errores"**, lista únicamente los errores gramaticales reales que cometió (indicando frase original, versión corregida y explicación breve en español). Ignora typos menores.
 5. En **"aciertos"**, destaca de forma puntual lo que dijo bien en la descripción o en las preguntas.
-6. En **"sugerencias"**, brinda de 2 a 3 consejos prácticos con frases cortas simples ("example") y vocabulario útil.
+6. En **"sugerencias"**, brinda de 2 a 3 consejos prácticos con frases cortas simples ("example") y vocabulario de Level 5.
 
 **Partes / Preguntas evaluadas:**
 ${formattedQuestions}
@@ -646,10 +660,10 @@ IMPORTANT RULES:
         throw new Error('Gemini no devolvió preguntas válidas.');
       }
 
-      const normalizedQuestions = rawQuestions.slice(0, 7);
+      const normalizedQuestions = rawQuestions.slice(0, 5);
       while (normalizedQuestions.length < 5) {
         normalizedQuestions.push(
-          `Question ${normalizedQuestions.length + 1}: What else can you describe about this picture using your notes?`
+          `Question ${normalizedQuestions.length + 1}: What will happen next?`
         );
       }
 
@@ -657,7 +671,7 @@ IMPORTANT RULES:
         ? parsed.personalQuestions
             .map((item) => String(item).trim())
             .filter((item) => item.length > 0)
-            .slice(0, 4)
+            .slice(0, 5)
         : [];
 
       const normalizedVocabulary = Array.isArray(parsed.vocabulary)

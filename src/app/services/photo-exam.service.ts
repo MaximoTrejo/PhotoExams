@@ -28,27 +28,38 @@ export class PhotoExamService {
   private readonly supabase: SupabaseClient;
   private lastRandomSeed = 0;
   private authInitPromise: Promise<AuthUserState | null> | null = null;
-  private readonly syllabusStorageKey = 'photoexams_syllabus_cache_v1';
+  private readonly syllabusStorageKey = 'photoexams_syllabus_cache_v2_level5';
 
-  private readonly defaultExamSyllabus = `ORAL EXAM GRAMMAR & VOCABULARY:
-1. Identification, Place & Appearance:
-   - Who is he/she? Who are they? Where are they?
-   - What does he/she look like? Describe the person in the picture (tall, slim, young, middle-aged, curly/straight/dark/blonde hair, wearing a jacket/shirt/glasses).
-2. Feelings & Present Actions (Present Continuous):
-   - How is she/the man feeling? (happy, worried, tired, focused, relaxed, nervous).
-   - What are they doing? What is he/she doing right now?
-3. Recent Events & Duration (Present Perfect):
-   - What has happened? What has happened to her/him?
-   - How long has he/she been there? (for two hours, since this morning).
-4. Past Habits & Changes (Past Simple & Used to):
-   - How was his/her life different in the past?
-   - What did he/she use to do when he/she was younger? (He/she used to...).
-5. Advice, Obligation & Rules (Should / Shouldn't / Must / Mustn't / Have to):
-   - What should he/she/they do now? What advice would you give him/her/them? (He/she should..., I would advise him to...).
-   - What must he/she/they do in this place? What mustn't they do there? What rules must they follow? (They must..., They mustn't..., He has to...).
-6. Future Plans & Predictions (Going to / Will):
-   - What is he/she going to do after this? What is his wife / her friend going to do?
-   - What are his/her plans for the weekend? What will happen next / later?`;
+  private readonly defaultExamSyllabus = `LEVEL 5 (ENGLISH FILE INTERMEDIATE — UNITS 1A TO 5B)
+
+GRAMMAR:
+- 1A. Present Simple, Present Continuous & Action/Non-action Verbs (routines/facts vs actions in progress right now).
+- 1B. Future Forms: be going to (plans/intentions & predictions with visible evidence), Present Continuous (concrete arrangements), will / won't (spontaneous decisions, promises, offers, opinion predictions), shall (offers/suggestions with I/we).
+- 2A. Present Perfect Simple vs. Past Simple: life experiences (ever/never), recent actions with present result (just, already, yet) vs finished past actions at a specific time.
+- 2B. Present Perfect + for / since & Present Perfect Continuous (have/has been + verb-ing): actions that started in the past and continue now, or very recent continuous actions with visible results (How long...?).
+- 3A. Comparatives & Superlatives (-er than, more/less ... than, (not) as ... as, the same as, the -est, the most/least; irregulars: better/best, worse/worst, further/furthest).
+- 3B. Articles: a/an (jobs, first mention, What a/an...!, frequency), the (already mentioned, unique, clear reference, city places, superlatives), no article (general plurals/uncountables, meals, days, months, next/last, at/to/from home/work/school/church).
+- 4A. Obligation, Prohibition & Advice: have to / don't have to / had to (external rules), must / mustn't (obligation/prohibition), should / shouldn't / ought to (advice).
+- 4B. Ability & Possibility: can / could / be able to (future: will be able to, Present Perfect: have been able to, infinitive: to be able to).
+- 5A. Narrative Tenses: Past Simple (main events / interrupting action), Past Continuous (background scene / action in progress / simultaneous actions with while), Past Perfect (had + past participle: action that happened before another past action).
+- 5B. Past & Present Habits: used to / didn't use to / Did ... use to? (past habits contrasted with not ... any more) vs usually / normally + Present Simple.
+
+VOCABULARY & EXPRESSIONS BY UNIT:
+- 1A How we eat: fresh, frozen, raw, tinned, hot/spicy, low-fat, grilled, steamed, street food, seafood, ready meals, takeaways, chef, waiter, atmosphere, service, eating out, eating on the run, cut down on, fizzy drinks, allergic/intolerant, cheer yourself up, miss, couldn't live without, snack, topping, filling, food supplements, carbs, protein, fibre, chew, digest, fill you up, blood sugar/pressure, heart disease, stress levels. Agree/disagree: I agree with that / I don't think you're right / I think it depends.
+- 1B Happy families & Personality: immediate/extended family, siblings, only child, relative, single parent, stepmother, brother-in-law, blended/multi-generational family, affectionate, charming, outgoing/sociable, self-confident, reliable, sensible (vs sensitive), sympathetic, shy, moody, spoilt, selfish, rebellious, anxious, insecure, mean, lazy, get on with, argue about, sort out arguments, family get-together, have very little contact with, move away from, travel abroad, sibling rivalry.
+- 2A Spend or save: coins, bank notes, currency, credit/debit card, PIN, wallet/purse, bills, mortgage, loan, house insurance, deposit, household essentials, second-hand, parcel, afford, borrow vs lend, owe, pay back, waste money on, save for, budget, take out a loan, inherit, regret, fall for a scam, suspicious, fake, block or report, scammer, transfer money, need vs want, tap water, socialize cheaply.
+- 2B Life-changing (Strong adjectives & Charity): tiny, huge/enormous, filthy (muy sucio), boiling, freezing, exhausted, starving, furious, terrified, delighted, amazed, fascinating, hilarious (muy gracioso), positive, charity, remote rural area, bake sale, raise money, take part in, support a charity, donations, sponsors, go viral, make a difference, set a target, fight hunger/food waste.
+- 3A Transport & Driving: the Underground/Tube, coach, taxi, e-scooter, motorbike, platform, carriage, terminal, motorway, cycle lane, speed camera, stuck in a traffic jam, luggage, passenger, crash, adjusting the satnav/radio, reaching for something, talking to a passenger, get around, change trains, drop someone off, it takes (+ time), run every (+ time), book in advance, rush hour, slow down, keep your eyes on the road, driving licence, speed limit.
+- 3B Challenging stereotypes & Prepositions: action figures, dolls, construction toys, dressing-up clothes, soft toys, toy vehicles, gendered vs gender-neutral colours/toys, outdated gender stereotype, look forward to, keen on, closest to, famous for, believe in, tired of, pleased with, depend on, spend money on, proud of, apologize to sb for sth, harmful vs harmless, make assumptions, prejudice, achieve full potential. Generalizing: Generally speaking / In general / On the whole / They tend to...
+- 4A Modern manners & Phone language: dialling a number, messaging/texting, leaving a voice note, scrolling through photos, talking on speakerphone, taking selfies, putting phone on the table, switching off / on silent, hang up, go off, put on hold, be cut off, line's engaged/busy, monthly contract / pay as you go, get in touch, good/bad manners, polite vs rude, tidy up after yourself, acquaintances, colleagues, ask permission, holding the door, being considerate, littering.
+- 4B Skills & -ed/-ing adjectives: create a website, use an Excel spreadsheet, type fast, play an instrument/chess, do yoga, ride a bike, knit/sew, -ed (depressed, excited, amazed, disappointed, tired, embarrassed, frightened, bored, frustrated) vs -ing (amazing, tiring, embarrassing, boring, exciting, frustrating), I'd love to be able to..., hopeless at, after a lot of effort, pick up, feedback, measure progress, fluent/fluently, hooked on, determination, something clicked, frightened of heights.
+- 5A Good sports: referee, umpire, teammates, spectators, court, course, circuit, changing room, finish line, net, warm up, work out, score, serve, draw/be tied, win a cup/medal/trophy, fair play, cheating, stay fit/get fitter, sports facilities, optional/compulsory, get injured/hurt, recover, lucky charm, cross your fingers, increase confidence/focus, cheat/fall over, heart-warming.
+- 5B Best Friends Forever: meet, go out together, fall in love, share first kiss, propose, get married, close friends, partner, an ex, be on the same wavelength, have a spark, friendship, relationship, partnership, membership, leadership, have in common, keep in touch / lose touch, stay friends, see each other, give up, addicted to, overcome problems, different backgrounds, open-minded, unfollow, criticize. Friendship dilemmas: tell a secret, cancel plans at the last minute, spread a rumour, ask for favours, take someone's side, be jealous, talk behind your back, loyal, supportive, kind, honest, forgive vs lie/judge.
+- Health & Parenting extra: cold, flu, food poisoning, stress, broken arm, sprained ankle, hay fever, runny nose, sore throat, cough, high temperature, aching bones, stomach ache, swollen ankle, get some rest, keep warm, paracetamol/vitamin C, prescription medicine, bandage, crutches, plaster, strict, set limits, punish, get into trouble, behave badly, tell someone off, ashamed, respect, praise, encourage, give confidence.`;
+
+  public getDefaultLevel5Syllabus(): string {
+    return this.defaultExamSyllabus;
+  }
 
   // Estado reactivo compartido entre las páginas Syllabus, Practice y Feedback
   private readonly authUserSignal = signal<AuthUserState | null>(null);
@@ -372,46 +383,45 @@ export class PhotoExamService {
    * paisajes vacíos sin personas.
    */
   private readonly peopleSituationPool: readonly string[] = [
-    // Estudiantes y profesor en clase / grupo de estudio
+    // 1A: Comida, chefs en restaurante, street food, comiendo afuera
+    'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&h=600&q=80',
+    // 1B & 5B: Familias, padres e hijos, amigos reunidos, pareja
+    'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&h=600&q=80',
+    // 2A: Supermercado, compras, pagando en tienda, dinero / ahorro
+    'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&h=600&q=80',
+    // 2B & 4B: Estudio, habilidades, personas trabajando en equipo o voluntariado
     'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&h=600&q=80',
     'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&h=600&q=80',
     'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&h=600&q=80',
-    // Médica / enfermera atendiendo a paciente en consultorio u hospital
-    'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1666214280557-f1b5022eb634?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&h=600&q=80',
-    // Dos personas o colegas conversando / debatiendo en el trabajo u oficina
-    'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&h=600&q=80',
-    // Turistas / amigos en la calle mirando un mapa o pidiendo direcciones
-    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&h=600&q=80',
+    // 3A: Transporte, ciclista en la ciudad, viajes, manejando
     'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=800&h=600&q=80',
     'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&h=600&q=80',
-    // Personas en una cafetería o restaurante
-    'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=800&h=600&q=80',
+    // 3B & 4A: Trabajo, oficina, uso del celular en la mesa / cafetería / modales
+    'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&h=600&q=80',
     'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&h=600&q=80',
-    // Cocinando o comiendo en familia / pareja
-    'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&h=600&q=80',
-    // Compras en tienda / supermercado / farmacia con personas
-    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&h=600&q=80',
-    'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&h=600&q=80',
-    // IDs verificados de Picsum Photos que contienen personas en escena (sin paisajes vacíos)
+    'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&h=600&q=80',
+    // 5A: Deportes, entrenando, partido
+    'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=800&h=600&q=80',
+    // Salud / consultorio médico
+    'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&h=600&q=80',
+    'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&h=600&q=80',
+    // Retratos y escenas cotidianas adicionales con personas
+    'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=800&h=600&q=80',
     'https://picsum.photos/id/1005/800/600',
     'https://picsum.photos/id/1011/800/600',
-    'https://picsum.photos/id/1012/800/600',
     'https://picsum.photos/id/1027/800/600',
     'https://picsum.photos/id/338/800/600',
     'https://picsum.photos/id/342/800/600',
-    'https://picsum.photos/id/375/800/600',
-    'https://picsum.photos/id/447/800/600',
-    'https://picsum.photos/id/453/800/600',
-    'https://picsum.photos/id/669/800/600',
-    'https://picsum.photos/id/823/800/600',
-    'https://picsum.photos/id/838/800/600',
   ];
 
   /**
@@ -524,316 +534,172 @@ export class PhotoExamService {
   }
 
   // ============================================================================
-  // COMUNICACIÓN CON GEMINI MEDIANTE SUPABASE EDGE FUNCTION
+  // COMUNICACIÓN CON GEMINI MEDIANTE SUPABASE EDGE FUNCTION (LEVEL 5 — 1A a 5B)
   // ============================================================================
 
-  // Las 6 preguntas prioritarias que le toman en el examen (incluyendo la del sueño repetido)
-  private readonly priorityPersonalQuestions: readonly string[] = [
-    'Have you ever had the same dream more than once? Describe it.',
-    'What kind of people do you get on with? Why?',
-    'Are you studying anything at the moment? How long have you studied that? When did you start?',
-    'Tell us about your past habits.',
-    'What should you do when you have a headache, a stomachache or a cough?',
-    'How long have you studied English? Where did you start studying?',
+  // Banco oficial de preguntas personales tomadas textualmente de las 7 Cards de LEVEL 5
+  private readonly level5CardPersonalQuestions: readonly string[] = [
+    // Card 7
+    'Have you ever been to or watched a professional sporting event?',
+    'What do you do when you are really bored?',
+    'Men and women can never be equal. What do you think?',
+    'What is the best memory you have of your family doing something together?',
+    'What kind of songs did you use to listen to when you were a teenager?',
+    // Card 9
+    'Why are manners important? What do you think are some good manners?',
+    'Sports people earn too much money. What do you think?',
+    "What's the most embarrassing thing you've ever done? Or what's the silliest thing you've ever said to someone?",
+    'What is your best friend like?',
+    'Talk about three things you want to do right now.',
+    // Card 8
+    'What things are frightening for kids? Were you frightened by them?',
+    "What's the most disgusting food you've ever eaten?",
+    'What sport or game did you use to play but you have given up?',
+    'How long does it take you to get to work from home?',
+    'Have you ever had to take vitamins or food supplements?',
+    // Card 1
+    'Have you ever saved money for a long time to buy something special?',
+    'What responsibilities do university students have?',
+    'What should you do if you have a headache?',
+    'Is it better to study English in a face-to-face class or online? Why?',
+    'What kind of food did you use to like when you were a child?',
+    // Card 1A
+    'Have you ever saved money to buy something expensive? What was it?',
+    'How long have you known your closest friend? When and where did you meet him or her?',
+    'Do you prefer shopping online or in person at a physical store? Why?',
+    // Card 3
+    'What activities do you find most tiring at home or work?',
+    'What food or drink did you use to hate as a child?',
+    'Is there anything you have tried to do but have never been able to learn?',
+    "Talk about what you must and mustn't do before taking a plane.",
+    'Can you describe the last time you ate out?',
+    // Card 1B
+    "What shouldn't you do before going to bed?",
+    'How has your personality changed over the years? What specific aspects have changed the most?',
+    'When was the last time you ate out? Talk about it.',
+    'What kind of free time activities did you use to do when you were younger?',
   ];
 
-  private readonly realPersonalQuestionsPool: readonly string[] = [
-    ...this.priorityPersonalQuestions,
-    'Do you dream regularly? Do you remember your dreams?',
-    'What will you do if someone phones you during the English class?',
-    "When was the last time you went to the doctor's? Why?",
-    'Why are you studying English?',
-    'Are you more of an optimist or a pessimist?',
-    'What rules are there at the place where you work?',
-    'Tell us about something you are excellent at and something you are terrible at doing.',
-    'Tell us two tips for someone who is starting a new job next Monday.',
+  // Preguntas personales adicionales del resumen de LEVEL 5 (Units 1A–5B, Salud, Modales y Tableros)
+  private readonly level5ExtraPersonalQuestions: readonly string[] = [
+    'Do you prefer getting up early or going to bed late? Why?',
+    "What's the most relaxing way to travel?",
+    'Who do you get on best with in your family?',
+    'Are there any activities you are afraid of?',
+    'What music are you most keen on?',
+    'Which illnesses have you had over the last year? Did you go to the doctor?',
+    'Which bad manners annoy you the most? What do you do when you see them?',
+    "Tell me something you mustn't do in a cinema or while driving.",
+    "Tell me something you don't have to do on holiday or if you shop online.",
+    'Tell me something you had to do at home when you were a child.',
+    'What things did you use to do with your parents, but do not do any more?',
+    'How did you use to get in touch with your friends when you were a child? How do you usually get in touch now?',
+    'What should and shouldn’t you do in a job interview?',
+    'What should you do if you are invited for dinner at someone’s house?',
   ];
 
-  private pickRandomPersonalQuestions(count = 4): string[] {
-    const priorityShuffled = [...this.priorityPersonalQuestions].sort(() => Math.random() - 0.5);
-    const others = this.realPersonalQuestionsPool
-      .filter((q) => !this.priorityPersonalQuestions.includes(q))
-      .sort(() => Math.random() - 0.5);
-    // Garantiza al menos 2 o 3 de las nuevas preguntas prioritarias en cada tarjeta
-    const combined = [...priorityShuffled.slice(0, 3), ...others.slice(0, 2)].sort(
+  private pickRandomPersonalQuestions(count = 5): string[] {
+    const cardsShuffled = [...this.level5CardPersonalQuestions].sort(() => Math.random() - 0.5);
+    const extrasShuffled = [...this.level5ExtraPersonalQuestions].sort(() => Math.random() - 0.5);
+    // Garantiza mayoría de preguntas reales de las 7 Cards de Level 5 mezcladas con preguntas del resumen
+    const combined = [...cardsShuffled.slice(0, 4), ...extrasShuffled.slice(0, 2)].sort(
       () => Math.random() - 0.5
     );
     return combined.slice(0, count);
   }
 
   /**
-   * Normaliza cada pregunta de "1) Talk about the picture" para que sea siempre CORTA y GENERAL
-   * como en la hoja real del examen (adaptando solo he/she/they/the man/the woman/his wife/her friend
-   * y quitando agregados específicos como "with the laptop" o "if they have to finish a project today").
+   * Mantiene cada pregunta de "1) Talk about the picture" clara, corta y fiel al estilo de las
+   * tarjetas de LEVEL 5 (preservando Past Perfect, Present Perfect Continuous, yet, be able to,
+   * should/shouldn't, must/mustn't, going to, will y personality).
    */
-  private normalizeGeneralPictureQuestion(rawQuestion: string): string {
-    const q = rawQuestion.trim();
-    const lower = q.toLowerCase();
-
-    const isPlural =
-      /\b(they|them|their|people|friends|colleagues|students|couples|men|women)\b/i.test(q);
-    const isFemale = !isPlural && /\b(she|her|woman|girl|lady|mother|wife)\b/i.test(q);
-
-    // 1. "What are they doing with the laptop?" -> "What are they doing?"
-    if (/^what\s+(is|are)\s+.+?\bdoing\b/i.test(q)) {
-      if (isPlural) {
-        return 'What are they doing?';
-      }
-      if (/\bthe woman\b/i.test(q)) {
-        return 'What is the woman doing?';
-      }
-      if (/\bthe man\b/i.test(q)) {
-        return 'What is the man doing?';
-      }
-      return isFemale ? 'What is she doing?' : 'What is he doing?';
-    }
-
-    // 2. "What advice would you give..." o "What should / shouldn't..."
-    if (/^what\s+advice\s+would\s+you\s+give\b/i.test(q)) {
-      if (isPlural || /\bthem\b/i.test(q)) {
-        return 'What advice would you give them?';
-      }
-      return isFemale ? 'What advice would you give her?' : 'What advice would you give him?';
-    }
-
-    if (/\bwhat\s+should\b/i.test(q)) {
-      if (isPlural) {
-        return "What should / shouldn't they do?";
-      }
-      return isFemale ? "What should / shouldn't she do?" : "What should / shouldn't he do?";
-    }
-
-    // 2b. "What rules are there?" / "What must / mustn't..." / "What does he/she have to do?"
-    if (/\bwhat\s+rules\b/i.test(q)) {
-      return 'What rules are there?';
-    }
-
-    if (/\b(must|mustn't)\b/i.test(q)) {
-      if (isPlural) {
-        return "What must / mustn't they do there?";
-      }
-      return isFemale
-        ? "What must / mustn't she do there?"
-        : "What must / mustn't he do there?";
-    }
-
-    if (/\b(have\s+to|has\s+to)\b/i.test(q)) {
-      if (isPlural) {
-        return 'What do they have to do?';
-      }
-      return isFemale ? 'What does she have to do?' : 'What does he have to do?';
-    }
-
-    // 3. "What will happen if they don't stop laughing...?" -> "What will happen next?" / "What will happen later?"
-    if (/^what\s+will\s+happen\b/i.test(q)) {
-      return /\blater\b/i.test(q) ? 'What will happen later?' : 'What will happen next?';
-    }
-
-    // 4. "How long has he been in that room...?" -> "How long has he been there?"
-    if (/^how\s+long\s+(has|have)\b/i.test(q)) {
-      if (isPlural) {
-        return 'How long have they been there?';
-      }
-      return isFemale ? 'How long has she been there?' : 'How long has he been there?';
-    }
-
-    // 5. "How is the man feeling at this moment?" -> "How is the man feeling?" (manteniendo "¿What has happened?" si viene junto)
-    if (/^how\s+(is|are)\b/i.test(q) && /\bfeeling\b/i.test(q)) {
-      const hasHappenedPart = /\bwhat\s+has\s+happened/i.test(q);
-      if (isPlural) {
-        return hasHappenedPart
-          ? 'How are they feeling? What has happened?'
-          : 'How are they feeling?';
-      }
-      if (/\bthe man\b/i.test(q)) {
-        return hasHappenedPart
-          ? 'How is the man feeling? What has happened?'
-          : 'How is the man feeling?';
-      }
-      if (/\bthe woman\b/i.test(q)) {
-        return hasHappenedPart
-          ? 'How is the woman feeling? What has happened?'
-          : 'How is the woman feeling?';
-      }
-      if (isFemale) {
-        return hasHappenedPart
-          ? 'How is she feeling? What has happened to her?'
-          : 'How is she feeling?';
-      }
-      return hasHappenedPart
-        ? 'How is he feeling? What has happened?'
-        : 'How is he feeling?';
-    }
-
-    // 6. "What has happened to..." -> "What has happened?" / "What has happened to her/him?"
-    if (/^what\s+has\s+happened\b/i.test(q)) {
-      if (isPlural) {
-        return 'What has happened?';
-      }
-      if (isFemale && /\bto her\b/i.test(q)) {
-        return 'What has happened to her?';
-      }
-      if (!isFemale && /\bto him\b/i.test(q)) {
-        return 'What has happened to him?';
-      }
-      return 'What has happened?';
-    }
-
-    // 7. "Who are they and where are they...?" -> "Who are they? Where are they?"
-    if (/^who\s+(is|are)\b/i.test(q) || /^where\s+(is|are)\b/i.test(q)) {
-      if (isPlural) {
-        return 'Who are they? Where are they?';
-      }
-      return isFemale ? 'Who is she? Where is she?' : 'Who is he? Where is he?';
-    }
-
-    // 8. "What is his wife / he / she going to do...?"
-    if (/\bgoing\s+to\s+do\b/i.test(q)) {
-      if (/\bhis wife\b/i.test(q)) {
-        return 'What is his wife going to do?';
-      }
-      if (/\bher husband\b/i.test(q)) {
-        return 'What is her husband going to do?';
-      }
-      if (/\bfriend\b/i.test(q)) {
-        return isFemale
-          ? 'What is her friend going to do?'
-          : 'What is his friend going to do?';
-      }
-      if (isPlural) {
-        return 'What are they going to do after this?';
-      }
-      return isFemale
-        ? 'What is she going to do after this?'
-        : 'What is he going to do after this?';
-    }
-
-    // 9. "How was his/her life different in the past..."
-    if (/^how\s+was\b/i.test(q) && /\blife\s+different\b/i.test(q)) {
-      if (isPlural) {
-        return 'How was their life different in the past?';
-      }
-      return isFemale
-        ? 'How was her life different in the past?'
-        : 'How was his life different in the past?';
-    }
-
-    // 10. "What did he/she use to do when..."
-    if (/\buse\s+to\s+do\b/i.test(q)) {
-      if (isPlural) {
-        return 'What did they use to do when they were younger?';
-      }
-      return isFemale
-        ? 'What did she use to do when she was younger?'
-        : 'What did he use to do when he was younger?';
-    }
-
-    // 11. "What are his/her/their plans for the weekend..."
-    if (/\bplans\s+for\s+the\s+weekend\b/i.test(q)) {
-      if (isPlural) {
-        return 'What are their plans for the weekend?';
-      }
-      return isFemale
-        ? 'What are her plans for the weekend?'
-        : 'What are his plans for the weekend?';
-    }
-
-    // 12. "What does he/she look like..."
-    if (/\blook\s+like\b/i.test(lower)) {
-      if (isPlural) {
-        return 'Describe the people in the picture.';
-      }
-      return isFemale ? 'What does she look like?' : 'What does he look like?';
-    }
-
-    return q;
+  private cleanLevel5PictureQuestion(rawQuestion: string): string {
+    return rawQuestion
+      .replace(/^\s*[-•*\d.)]+\s*/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   /**
-   * Garantiza que la tarjeta tenga 7 preguntas guía cortas y básicas sobre la imagen y que SIEMPRE
-   * incluya preguntas simples con "should / advice" y con "rules / must / have to",
-   * adaptadas únicamente a si en la foto hay un grupo (they), una mujer (she) o un hombre (he).
+   * Garantiza que la tarjeta tenga exactamente 5 preguntas variadas de LEVEL 5 sobre la imagen
+   * cubriendo los tiempos clave del examen (Past Perfect / Present Perfect Simple & Continuous /
+   * Should-Must / Future going to-will / Ability be able to), adaptando el sujeto a la foto.
    */
-  private enrichPictureQuestionsWithShouldAndMust(questions: string[]): string[] {
+  private ensureLevel5PictureQuestions(questions: string[]): string[] {
     const joined = questions.join(' ');
-    const isPlural = /\b(they|them|their|people)\b/i.test(joined);
-    const isFemale = !isPlural && /\b(she|her|woman)\b/i.test(joined);
+    const isPlural =
+      /\b(they|them|their|people|chefs|customers|friends|students|colleagues)\b/i.test(joined);
+    const isFemale =
+      !isPlural && /\b(she|her|woman|girl|mother)\b/i.test(joined);
 
-    const shouldOptions = isPlural
-      ? ["What should / shouldn't they do?", 'What advice would you give them?']
-      : isFemale
-        ? ["What should / shouldn't she do?", 'What advice would you give her?']
-        : ["What should / shouldn't he do?", 'What advice would you give him?'];
+    const subj = isPlural ? 'they' : isFemale ? 'she' : 'he';
+    const auxHave = isPlural ? 'have' : 'has';
+    const auxBe = isPlural ? 'are' : 'is';
+    const poss = isPlural ? 'their' : isFemale ? 'her' : 'his';
 
-    const rulesAndMustOptions = isPlural
-      ? [
-          'What rules are there?',
-          "What must / mustn't they do there?",
-          'What do they have to do?',
-        ]
-      : isFemale
-        ? [
-            'What rules are there?',
-            "What must / mustn't she do there?",
-            'What does she have to do?',
-          ]
-        : [
-            'What rules are there?',
-            "What must / mustn't he do there?",
-            'What does he have to do?',
-          ];
-
-    const usedToOrPastQuestion = isPlural
-      ? 'What did they use to do when they were younger?'
-      : isFemale
-        ? 'What did she use to do when she was younger?'
-        : 'What did he use to do when he was younger?';
-
-    const futureQuestion = isPlural
-      ? 'What will happen later?'
-      : isFemale
-        ? 'What is she going to do after this?'
-        : 'What is he going to do after this?';
+    const level5Fallbacks: Array<{ test: RegExp; options: string[] }> = [
+      {
+        test: /\bhad\b|\bwas\b.*\bdoing\b|\bwere\b.*\bdoing\b/i,
+        options: [
+          `What had ${subj} done before the picture was taken?`,
+          `Why ${isPlural ? 'were' : 'was'} ${subj} there? What ${isPlural ? 'were' : 'was'} ${subj} doing?`,
+        ],
+      },
+      {
+        test: /\b(have|has)\b.*\b(been|done|yet)\b/i,
+        options: [
+          `What ${auxHave} ${subj} been doing?`,
+          `How long ${auxHave} ${subj} been there?`,
+          `What ${auxHave} and ${auxHave}n't ${subj} done yet?`,
+        ],
+      },
+      {
+        test: /\b(should|shouldn't|must|mustn't|have to|has to|rules|advice)\b/i,
+        options: [
+          `What should / shouldn't ${subj} do?`,
+          `What must / mustn't ${subj} do there?`,
+        ],
+      },
+      {
+        test: /\b(going to|will|plans|afterwards|next|be able to)\b/i,
+        options: [
+          `What ${auxBe} ${subj} going to do afterwards?`,
+          `What will ${subj} be able to do in the future?`,
+          'What will happen next?',
+          `What are ${poss} plans for the evening?`,
+        ],
+      },
+      {
+        test: /\b(feeling|feel|personality|mind|take)\b/i,
+        options: [
+          `How ${auxBe} ${subj} feeling?`,
+          `Can you describe ${poss} personality?`,
+        ],
+      },
+    ];
 
     const unique: string[] = [];
     for (const q of questions) {
-      if (!unique.includes(q)) {
+      if (q && !unique.some((existing) => existing.toLowerCase() === q.toLowerCase())) {
         unique.push(q);
       }
     }
 
-    // Asegurar al menos una de should / advice
-    if (!unique.some((q) => /\b(should|advice)\b/i.test(q))) {
-      const pickShould = shouldOptions[Math.floor(Math.random() * shouldOptions.length)];
-      unique.push(pickShould);
+    for (const bucket of level5Fallbacks) {
+      if (unique.length >= 5) {
+        break;
+      }
+      if (!unique.some((q) => bucket.test.test(q))) {
+        const pick = bucket.options[Math.floor(Math.random() * bucket.options.length)];
+        unique.push(pick);
+      }
     }
 
-    // Asegurar "What rules are there?" o "What must / mustn't..."
-    if (!unique.some((q) => /\b(rules|must|mustn't|have to|has to)\b/i.test(q))) {
-      // Priorizamos "What rules are there?" y las variantes cortas con must
-      const pickRules =
-        Math.random() < 0.6
-          ? 'What rules are there?'
-          : rulesAndMustOptions[1];
-      unique.push(pickRules);
-    }
-
-    if (unique.length < 7 && !unique.some((q) => /\b(use to|different in the past)\b/i.test(q))) {
-      unique.push(usedToOrPastQuestion);
-    }
-
-    if (
-      unique.length < 7 &&
-      !unique.some((q) => /\b(going to|will happen|plans for the weekend)\b/i.test(q))
-    ) {
-      unique.push(futureQuestion);
-    }
-
-    return unique.slice(0, 7);
+    return unique.slice(0, 5);
   }
 
   /**
-   * Solicita 5 preguntas de la imagen + 4 preguntas personales + 3 palabras de vocabulario a Gemini.
+   * Solicita 5 preguntas de la imagen + 5 preguntas personales de LEVEL 5 + 3 palabras de vocabulario a Gemini.
    */
   public async generateQuestions(
     syllabusContent: string,
@@ -880,32 +746,32 @@ export class PhotoExamService {
     }
 
     const normalizedBase = data.questions
-      .map((q) => this.normalizeGeneralPictureQuestion(String(q).trim()))
+      .map((q) => this.cleanLevel5PictureQuestion(String(q).trim()))
       .filter((q) => q.length > 0);
 
-    if (normalizedBase.length < 4) {
+    if (normalizedBase.length < 3) {
       throw new Error(
         'Se recibieron muy pocas preguntas. Por favor, vuelve a intentar generar las preguntas.'
       );
     }
 
-    const cleanedQuestions = this.enrichPictureQuestionsWithShouldAndMust(normalizedBase);
+    const cleanedQuestions = this.ensureLevel5PictureQuestions(normalizedBase);
 
     const rawPersonal = Array.isArray(data.personalQuestions)
       ? data.personalQuestions
-          .map((q) => String(q).trim())
+          .map((q) => this.cleanLevel5PictureQuestion(String(q).trim()))
           .filter((q) => q.length > 0)
-          .slice(0, 4)
+          .slice(0, 5)
       : [];
 
-    // Combinamos las preguntas prioritarias de su examen real con las de la IA sin duplicarlas
-    const priorityPicks = this.pickRandomPersonalQuestions(4);
+    // Combinamos preguntas reales de las 7 Cards de LEVEL 5 con las generadas por la IA sin duplicarlas
+    const level5Picks = this.pickRandomPersonalQuestions(5);
     const mergedPersonal = Array.from(
-      new Set([...priorityPicks.slice(0, 2), ...rawPersonal, ...priorityPicks.slice(2)])
-    ).slice(0, 4);
+      new Set([...level5Picks.slice(0, 3), ...rawPersonal, ...level5Picks.slice(3)])
+    ).slice(0, 5);
 
     const personalQuestions =
-      mergedPersonal.length === 4 ? mergedPersonal : this.pickRandomPersonalQuestions(4);
+      mergedPersonal.length === 5 ? mergedPersonal : this.pickRandomPersonalQuestions(5);
 
     const fallbackVocab: VocabularyItem[] = [
       {

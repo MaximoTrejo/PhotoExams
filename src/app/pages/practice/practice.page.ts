@@ -236,7 +236,7 @@ export class PracticePage implements OnInit, OnDestroy, ViewWillEnter, ViewWillL
   }
 
   public get totalBlocksCount(): number {
-    return 1 + (this.personalQuestions.length || 4);
+    return 1 + (this.personalQuestions.length || 5);
   }
 
   public toggleItemTextInput(key: string): void {
@@ -274,7 +274,7 @@ export class PracticePage implements OnInit, OnDestroy, ViewWillEnter, ViewWillL
         showTextInput: false,
       },
     };
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       this.itemAnswers[this.getPersonalKey(i)] = {
         audioBlob: null,
         audioUrl: null,
