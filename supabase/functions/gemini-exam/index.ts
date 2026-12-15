@@ -339,8 +339,9 @@ Devuelve tu evaluación en formato JSON estructurado con las propiedades:
 }
 
 /**
- * Invoca la API de Gemini usando modelos vigentes y rápidos, con un máximo de 3 intentos
- * para evitar exceder el límite de CPU/RAM de Supabase Edge Functions (HTTP 546 WORKER_LIMIT).
+ * Invoca la API de Gemini usando los modelos vigentes (gemini-3.8-flash / gemini-flash-latest),
+ * serializando `contents` una sola vez y limitando los reintentos a 4 máximo para no exceder
+ * el límite de CPU/RAM de Supabase Edge Functions (HTTP 546 WORKER_LIMIT).
  */
 async function callGeminiWithFallback(
   apiKey: string,
@@ -352,18 +353,19 @@ async function callGeminiWithFallback(
     new Set(
       [
         preferredModel,
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
+        'gemini-3.8-flash',
+        'gemini-3.8-flash-lite',
+        'gemini-flash-latest',
       ].filter((m): m is string => Boolean(m))
     )
-  ).slice(0, 3);
+  );
 
   let lastErrorText = '';
   // Serializamos contents una sola vez para no duplicar megabytes de audio en memoria
   const contentsJson = JSON.stringify([{ role: 'user', parts }]);
+  const maxAttempts = 4;
 
-  for (let i = 0; i < candidateModels.length; i++) {
+  for (let i = 0; i < candidateModels.length && i < maxAttempts; i++) {
     const model = candidateModels[i];
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -372,11 +374,6 @@ async function callGeminiWithFallback(
       responseMimeType: 'application/json',
       responseSchema,
     };
-
-    // Desactiva el "thinking" interno en Gemini 2.5 Flash para responder mucho más rápido
-    if (model.includes('2.5-flash')) {
-      generationConfig.thinkingConfig = { thinkingBudget: 0 };
-    }
 
     const requestBody = `{"contents":${contentsJson},"generationConfig":${JSON.stringify(generationConfig)}}`;
 
@@ -402,6 +399,12 @@ async function callGeminiWithFallback(
 
     const errorBody = await response.text();
     lastErrorText = `Modelo ${model} devolvió HTTP ${response.status}: ${errorBody.slice(0, 400)}`;
+
+    // Si Google sugiere un modelo vigente en el mensaje de 404, lo probamos en la siguiente vuelta
+    const suggestedMatch = errorBody.match(/use\s+models\/([a-zA-Z0-9._-]+)/i);
+    if (suggestedMatch?.[1] && !candidateModels.includes(suggestedMatch[1])) {
+      candidateModels.push(suggestedMatch[1]);
+    }
 
     // Si el error es 400 (datos inválidos), 401/403 (clave inválida), detenemos de inmediato
     if (
