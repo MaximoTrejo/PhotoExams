@@ -187,35 +187,47 @@ async function resolveImageInlineData(
  */
 function buildQuestionsPrompt(syllabus: string, imageContext: string): string {
   return `Actúa como un examinador de inglés de LEVEL 5 (English File Intermediate, Units 1A–5B) preparando una tarjeta real de examen oral ("1) Talk about the picture" + "2) Answer these questions").
-Observa la fotografía adjunta para identificar quiénes aparecen (ej. a man, a woman, a girl, a boy, a couple, two friends, chefs, customers, a cyclist, a group of people) y el contexto general (ej. restaurant, kitchen, supermarket, shop, street, office, home, sports).
+Observa la fotografía adjunta únicamente para identificar si aparece un hombre ("he"), una mujer ("she") o varias personas ("they"), y el contexto muy general (si están comprando/comiendo o no).
 
 Tu objetivo es devolver en un único JSON:
-A) "questions": Exactamente 5 preguntas CORTAS y NATURALES sobre la fotografía, al estilo exacto de las tarjetas impresas de LEVEL 5, cubriendo distintas estructuras gramaticales del nivel (Past Perfect / Narrative Tenses, Present Perfect Simple/Continuous + yet/for/since, Modals should/shouldn't o must/mustn't, Future going to/will, Ability be able to, Personality/Feelings).
-B) "personalQuestions": Exactamente 5 preguntas personales dirigidas al estudiante ("you"), combinando 3 o 4 preguntas del BANCO OFICIAL DE LEVEL 5 y 1 o 2 variantes del mismo estilo basadas en las unidades 1A–5B del resumen.
-C) "vocabulary": Exactamente 3 palabras o expresiones útiles de las unidades 1A–5B (ej. food, personality, money, strong adjectives, transport, manners, -ed/-ing adjectives, sports, relationships) que sirvan para describir esta foto.
+A) "questions": Exactamente 5 preguntas CORTAS, GENERALES y SIMPLES sobre la fotografía, al estilo exacto de las tarjetas impresas de LEVEL 5, cubriendo distintas estructuras gramaticales del nivel (Past Perfect / Narrative Tenses, Present Perfect Simple/Continuous + yet/for/since, Modals should/shouldn't o must/mustn't, Future going to/will, Ability be able to, Personality/Feelings).
+B) "personalQuestions": Exactamente 5 preguntas personales cortas y directas dirigidas al estudiante ("you"), priorizando las del BANCO OFICIAL DE LEVEL 5 y combinando con alguna variante del mismo estilo sencillo.
+C) "vocabulary": Exactamente 3 palabras o expresiones útiles de las unidades 1A–5B que sirvan para describir esta foto.
 
-**A. MODELOS REALES DE PREGUNTAS DE LA IMAGEN (LEVEL 5 — elige 5 variadas adaptando solo el sujeto y el lugar básico que se ve en la foto):**
+**REGLA ESTRICTA PARA "questions" (1. Talk about the picture):**
+- Las preguntas NO deben ser demasiado específicas ni mencionar objetos, ropa o situaciones inventadas de la foto.
+- Deben ser CORTAS y GENERALES exactamente como en las plantillas de abajo, adaptando SOLO el pronombre/sujeto ("he", "she", "they").
+- PROHIBIDO alargar la pregunta con detalles de la escena:
+  - INCORRECTO: "What had the woman done before she opened her laptop at the cafe?" -> CORRECTO: "What had she done before the picture was taken?"
+  - INCORRECTO: "What should they do to finish their project on time?" -> CORRECTO: "What should / shouldn't they do?"
+  - INCORRECTO: "What must he do while riding his red bicycle down the busy avenue?" -> CORRECTO: "What must / mustn't he do there?"
+
+**A. PLANTILLAS CORTAS Y GENERALES DE LA IMAGEN (LEVEL 5 — elige 5 variadas adaptando SOLO he/she/they):**
 - Past Perfect / Narrative Tenses (5A):
-  - "What had they done before the picture was taken?" / "What had they done before they arrived at the shop / supermarket?" / "What had he/she done before...?"
-  - "Why was he/she there? What was he/she doing?" / "What was on his/her mind? How did he/she feel?"
-  - "What did they do afterwards?"
+  - "What had he/she/they done before the picture was taken?"
+  - "Why was he/she there? What was he/she doing?" / "Why were they there? What were they doing?"
+  - "What did he/she/they do afterwards?"
+  - "What was on his/her/their mind? How did he/she/they feel?"
 - Present Perfect Simple & Continuous (2A / 2B):
-  - "What has he/she done?" / "What have and haven't they done yet?"
+  - "What has he/she done?" / "What have they done?"
+  - "What have and haven't they done yet?" / "What has and hasn't he/she done yet?"
   - "What have they been doing?" / "What has he/she been doing?"
   - "How long have they been there?" / "How long has he/she been there?"
-- Personality, Feelings & General Context (1A / 1B / 3A / 4B):
+- Personality, Feelings & Time (1A / 1B / 3A / 4B):
   - "How is he/she feeling?" / "How are they feeling?"
-  - "Can you describe his/her personality?"
-  - "How long did it take him/her to get there?"
-  - (Solo si hay comida/restaurante/mercado): "What kind of food do you think they are preparing?" / "What kind of food can you buy in that place?"
+  - "Can you describe his/her/their personality?"
+  - "How long did it take him/her/them to get there?"
+  - "What is he/she doing?" / "What are they doing?"
 - Modals — Advice, Obligation & Rules (4A):
   - "What should / shouldn't he/she/they do?"
   - "What must / mustn't he/she/they do there?"
+  - "What rules are there?"
 - Future & Ability (1B / 4B):
-  - "How is he/she going to pay? Why?" / "How are they going to pay? Why?" (solo si están comprando/comiendo afuera)
-  - "What is he/she going to do next?" / "What are they going to do afterwards?" / "What are their plans for the evening?"
+  - "What is he/she going to do next?" / "What are they going to do afterwards?"
+  - "What are his/her/their plans for the evening?"
   - "What will he/she/they be able to do in the future?"
   - "What will happen next?"
+  - (Solo si están comprando o comiendo afuera): "How is he/she going to pay? Why?" / "How are they going to pay? Why?"
 
 **B. BANCO OFICIAL DE PREGUNTAS PERSONALES DE LEVEL 5 (Cards reales 1, 1A, 1B, 3, 7, 8, 9 + Resumen 1A–5B):**
 1. "Have you ever been to or watched a professional sporting event?"

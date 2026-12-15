@@ -609,15 +609,146 @@ VOCABULARY & EXPRESSIONS BY UNIT:
   }
 
   /**
-   * Mantiene cada pregunta de "1) Talk about the picture" clara, corta y fiel al estilo de las
-   * tarjetas de LEVEL 5 (preservando Past Perfect, Present Perfect Continuous, yet, be able to,
-   * should/shouldn't, must/mustn't, going to, will y personality).
+   * Normaliza cada pregunta de "1) Talk about the picture" para que sea siempre CORTA, GENERAL
+   * y fiel al estilo de las tarjetas reales de LEVEL 5: solo adapta el sujeto (he/she/they)
+   * y elimina detalles demasiado específicos o inventados sobre objetos de la foto.
    */
   private cleanLevel5PictureQuestion(rawQuestion: string): string {
-    return rawQuestion
+    const q = rawQuestion
       .replace(/^\s*[-•*\d.)]+\s*/, '')
       .replace(/\s+/g, ' ')
       .trim();
+
+    const isPlural =
+      /\b(they|them|their|people|chefs|customers|friends|students|colleagues|couple|parents|kids|children)\b/i.test(
+        q
+      );
+    const isFemale =
+      !isPlural && /\b(she|her|woman|girl|lady|mother|wife)\b/i.test(q);
+
+    const subj = isPlural ? 'they' : isFemale ? 'she' : 'he';
+    const obj = isPlural ? 'them' : isFemale ? 'her' : 'him';
+    const poss = isPlural ? 'their' : isFemale ? 'her' : 'his';
+    const auxHave = isPlural ? 'have' : 'has';
+    const auxBe = isPlural ? 'are' : 'is';
+    const pastBe = isPlural ? 'were' : 'was';
+
+    // 1. Past Perfect (5A): "What had ... done before ...?"
+    if (/\bwhat\s+had\b/i.test(q) && /\bdone\b/i.test(q)) {
+      return `What had ${subj} done before the picture was taken?`;
+    }
+
+    // 2. Past Continuous (5A): "Why was/were ... there? What was/were ... doing?"
+    if (/\bwhy\s+(was|were)\b/i.test(q) || /\bwhat\s+(was|were)\s+.+?\bdoing\b/i.test(q)) {
+      return `Why ${pastBe} ${subj} there? What ${pastBe} ${subj} doing?`;
+    }
+
+    // 3. Past Simple afterwards (5A): "What did ... do afterwards?"
+    if (/\bwhat\s+did\b/i.test(q) && /\bafterwards\b/i.test(q)) {
+      return `What did ${subj} do afterwards?`;
+    }
+
+    // 4. Mind / Past feelings (5A): "What was on ... mind? How did ... feel?"
+    if (/\bon\s+(his|her|their)\s+mind\b/i.test(q) || /\bhow\s+did\s+.+?\bfeel\b/i.test(q)) {
+      return `What was on ${poss} mind? How did ${subj} feel?`;
+    }
+
+    // 5. Present Perfect Simple + yet (2A): "What have and haven't ... done yet?"
+    if (/\b(haven't|hasn't|yet)\b/i.test(q) && /\bdone\b/i.test(q)) {
+      return isPlural
+        ? "What have and haven't they done yet?"
+        : `What has and hasn't ${subj} done yet?`;
+    }
+
+    // 6. Present Perfect Continuous (2B): "What have/has ... been doing?"
+    if (/\b(have|has)\s+.+?\bbeen\s+doing\b/i.test(q)) {
+      return `What ${auxHave} ${subj} been doing?`;
+    }
+
+    // 7. Present Perfect Simple (2A): "What has/have ... done?"
+    if (/^what\s+(has|have)\s+.+?\bdone\b/i.test(q)) {
+      return `What ${auxHave} ${subj} done?`;
+    }
+
+    // 8. Duration Present Perfect (2B): "How long have/has ... been there?"
+    if (/^how\s+long\s+(have|has)\b/i.test(q)) {
+      return `How long ${auxHave} ${subj} been there?`;
+    }
+
+    // 9. Transport / Time taken (3A): "How long did it take ...?"
+    if (/^how\s+long\s+did\s+it\s+take\b/i.test(q)) {
+      return `How long did it take ${obj} to get there?`;
+    }
+
+    // 10. Personality (1B): "Can you describe ... personality?"
+    if (/\bpersonality\b/i.test(q)) {
+      return `Can you describe ${poss} personality?`;
+    }
+
+    // 11. Feelings (1A / 4B): "How is/are ... feeling?"
+    if (/^how\s+(is|are)\b/i.test(q) && /\bfeeling\b/i.test(q)) {
+      return `How ${auxBe} ${subj} feeling?`;
+    }
+
+    // 12. Advice / Should (4A)
+    if (/\bwhat\s+should\b/i.test(q) || /\bshouldn't\b/i.test(q)) {
+      return `What should / shouldn't ${subj} do?`;
+    }
+    if (/\badvice\s+would\s+you\s+give\b/i.test(q)) {
+      return `What advice would you give ${obj}?`;
+    }
+
+    // 13. Obligation / Rules / Must (4A)
+    if (/\bwhat\s+rules\b/i.test(q)) {
+      return 'What rules are there?';
+    }
+    if (/\b(must|mustn't)\b/i.test(q)) {
+      return `What must / mustn't ${subj} do there?`;
+    }
+    if (/\b(have\s+to|has\s+to)\b/i.test(q)) {
+      return isPlural ? 'What do they have to do?' : `What does ${subj} have to do?`;
+    }
+
+    // 14. Ability in the future (4B): "What will ... be able to do in the future?"
+    if (/\bbe\s+able\s+to\b/i.test(q)) {
+      return `What will ${subj} be able to do in the future?`;
+    }
+
+    // 15. Money / Payment (2A): "How is/are ... going to pay? Why?"
+    if (/\bgoing\s+to\s+pay\b/i.test(q) || /\bdecide\s+to\s+pay\b/i.test(q)) {
+      return `How ${auxBe} ${subj} going to pay? Why?`;
+    }
+
+    // 16. Future plans (1B): "What are ... plans for the evening / weekend?"
+    if (/\bplans\s+for\s+the\b/i.test(q)) {
+      return `What are ${poss} plans for the evening?`;
+    }
+
+    // 17. Going to do next / afterwards (1B)
+    if (/\bgoing\s+to\s+do\b/i.test(q)) {
+      return /\bafterwards\b/i.test(q)
+        ? `What ${auxBe} ${subj} going to do afterwards?`
+        : `What ${auxBe} ${subj} going to do next?`;
+    }
+
+    // 18. Future prediction (1B): "What will happen next?"
+    if (/^what\s+will\s+happen\b/i.test(q)) {
+      return 'What will happen next?';
+    }
+
+    // 19. Present Continuous general (1A): "What is/are ... doing?"
+    if (/^what\s+(is|are)\s+.+?\bdoing\b/i.test(q)) {
+      return `What ${auxBe} ${subj} doing?`;
+    }
+
+    // 20. Food general (1A)
+    if (/\bkind\s+of\s+food\b/i.test(q)) {
+      return /\bpreparing\b/i.test(q)
+        ? 'What kind of food do you think they are preparing?'
+        : 'What kind of food can you buy in that place?';
+    }
+
+    return q;
   }
 
   /**
