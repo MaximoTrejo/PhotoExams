@@ -1309,6 +1309,9 @@ VOCABULARY & EXPRESSIONS BY UNIT:
     if (lower.includes('failed to fetch') || lower.includes('network')) {
       return 'No se pudo conectar con el servicio de evaluación. Verifica tu conexión a internet e inténtalo de nuevo.';
     }
+    if (lower.includes('546') || lower.includes('worker_limit')) {
+      return 'El servidor de Supabase superó su límite momentáneo al procesar la solicitud (Error 546). Inténtalo de nuevo o actualiza la Edge Function gemini-exam en Supabase.';
+    }
     if (lower.includes('quota') || lower.includes('429')) {
       return 'El servicio de inteligencia artificial está recibiendo muchas consultas en este momento. Espera unos segundos e inténtalo de nuevo.';
     }

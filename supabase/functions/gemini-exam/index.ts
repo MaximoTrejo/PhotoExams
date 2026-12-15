@@ -14,18 +14,18 @@ const corsHeaders: Record<string, string> = {
 };
 
 function uint8ArrayToBase64(bytes: Uint8Array): string {
-  let binary = '';
-  const chunkSize = 0x8000;
+  const parts: string[] = [];
+  const chunkSize = 8192;
   for (let i = 0; i < bytes.length; i += chunkSize) {
     const chunk = bytes.subarray(i, i + chunkSize);
-    binary += String.fromCharCode(...chunk);
+    parts.push(String.fromCharCode(...chunk));
   }
-  return btoa(binary);
+  return btoa(parts.join(''));
 }
 
 /**
  * Elimina cualquier encabezado Data URL (ej. "data:audio/webm;codecs=opus;base64,")
- * y espacios en blanco para dejar únicamente los bytes Base64 puros que exige Gemini.
+ * con mínimo uso de CPU/RAM para evitar HTTP 546 (WORKER_LIMIT) en Supabase.
  */
 function stripDataUrlPrefix(raw?: string): string {
   if (!raw) {
@@ -36,7 +36,11 @@ function stripDataUrlPrefix(raw?: string): string {
   const withoutHeader =
     trimmed.startsWith('data:') && commaIdx !== -1
       ? trimmed.slice(commaIdx + 1)
-      : trimmed.replace(/^data:[^,]+,/, '');
+      : trimmed;
+  // Evita correr regex sobre megabytes de Base64 si ya viene limpio desde el cliente
+  if (!/\s/.test(withoutHeader)) {
+    return withoutHeader;
+  }
   return withoutHeader.replace(/\s+/g, '');
 }
 
@@ -334,82 +338,30 @@ Devuelve tu evaluación en formato JSON estructurado con las propiedades:
 - "sugerencias": lista de entre 2 y 3 objetos con { "advice": "sugerencia puntual o vocabulario en español", "example": "frase simple corta en inglés lista para usar" }.`;
 }
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 /**
- * Obtiene dinámicamente la lista de modelos disponibles en la cuenta si los principales
- * están saturados (HTTP 503) o cambiaron de nombre.
- */
-async function fetchAvailableFlashModels(apiKey: string): Promise<string[]> {
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
-    );
-    if (!res.ok) {
-      return [];
-    }
-    const data = (await res.json()) as {
-      models?: Array<{
-        name?: string;
-        supportedGenerationMethods?: string[];
-      }>;
-    };
-    if (!Array.isArray(data.models)) {
-      return [];
-    }
-
-    return data.models
-      .filter(
-        (m) =>
-          m.name &&
-          Array.isArray(m.supportedGenerationMethods) &&
-          m.supportedGenerationMethods.includes('generateContent') &&
-          (m.name.includes('gemini') || m.name.includes('flash')) &&
-          !m.name.includes('embedding') &&
-          !m.name.includes('imagen') &&
-          !m.name.includes('image') &&
-          !m.name.includes('tts') &&
-          !m.name.includes('computer-use') &&
-          !m.name.includes('robotics') &&
-          !m.name.includes('aqa') &&
-          !m.name.includes('veo')
-      )
-      .map((m) => String(m.name).replace(/^models\//, ''))
-      .sort((a, b) => {
-        const aFlash = a.includes('flash') ? 0 : 1;
-        const bFlash = b.includes('flash') ? 0 : 1;
-        return aFlash - bFlash;
-      });
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Invoca la API de Gemini desactivando el razonamiento oculto (thinkingBudget: 0) en los modelos
- * Flash para reducir la latencia a la mitad, y cambiando de inmediato al modelo ligero si hay
- * alta demanda (HTTP 503) sin esperas innecesarias.
+ * Invoca la API de Gemini usando modelos vigentes y rápidos, con un máximo de 3 intentos
+ * para evitar exceder el límite de CPU/RAM de Supabase Edge Functions (HTTP 546 WORKER_LIMIT).
  */
 async function callGeminiWithFallback(
   apiKey: string,
   parts: Array<Record<string, unknown>>,
   responseSchema: Record<string, unknown>
 ): Promise<{ text: string; modelUsed: string }> {
-  const preferredModel = Deno.env.get('GEMINI_MODEL')?.trim() || 'gemini-3.8-flash';
+  const preferredModel = Deno.env.get('GEMINI_MODEL')?.trim();
   const candidateModels = Array.from(
-    new Set([
-      preferredModel,
-      'gemini-3.8-flash',
-      'gemini-3.8-flash-lite',
-      'gemini-flash-latest',
-      'gemini-flash-lite-latest',
-    ])
-  );
+    new Set(
+      [
+        preferredModel,
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+      ].filter((m): m is string => Boolean(m))
+    )
+  ).slice(0, 3);
 
   let lastErrorText = '';
-  let dynamicModelsLoaded = false;
+  // Serializamos contents una sola vez para no duplicar megabytes de audio en memoria
+  const contentsJson = JSON.stringify([{ role: 'user', parts }]);
 
   for (let i = 0; i < candidateModels.length; i++) {
     const model = candidateModels[i];
@@ -421,25 +373,20 @@ async function callGeminiWithFallback(
       responseSchema,
     };
 
-    // Desactiva el "thinking" interno en los modelos Flash para responder mucho más rápido
-    if (model.includes('flash')) {
+    // Desactiva el "thinking" interno en Gemini 2.5 Flash para responder mucho más rápido
+    if (model.includes('2.5-flash')) {
       generationConfig.thinkingConfig = { thinkingBudget: 0 };
     }
+
+    const requestBody = `{"contents":${contentsJson},"generationConfig":${JSON.stringify(generationConfig)}}`;
 
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts,
-          },
-        ],
-        generationConfig,
-      }),
+      body: requestBody,
+      signal: AbortSignal.timeout(25000),
     });
 
     if (response.ok) {
@@ -454,32 +401,16 @@ async function callGeminiWithFallback(
     }
 
     const errorBody = await response.text();
-    lastErrorText = `Modelo ${model} devolvió HTTP ${response.status}: ${errorBody}`;
+    lastErrorText = `Modelo ${model} devolvió HTTP ${response.status}: ${errorBody.slice(0, 400)}`;
 
-    // Si Google sugiere un modelo nuevo en el mensaje, lo agregamos a la lista
-    const suggestedMatch = errorBody.match(/models\/([a-zA-Z0-9._-]+)/);
-    if (suggestedMatch?.[1] && !candidateModels.includes(suggestedMatch[1])) {
-      candidateModels.push(suggestedMatch[1]);
-    }
-
-    // Si el error es 401/403 (clave inválida) o un error de Base64 mal formado, detenemos de inmediato
+    // Si el error es 400 (datos inválidos), 401/403 (clave inválida), detenemos de inmediato
     if (
+      response.status === 400 ||
       response.status === 401 ||
       response.status === 403 ||
       errorBody.includes('Base64 decoding failed')
     ) {
       throw new Error(lastErrorText);
-    }
-
-    // Si llegamos al final de la lista inicial y aún no cargamos los modelos dinámicos de la cuenta, los consultamos
-    if (i === candidateModels.length - 1 && !dynamicModelsLoaded) {
-      dynamicModelsLoaded = true;
-      const available = await fetchAvailableFlashModels(apiKey);
-      for (const dynModel of available) {
-        if (!candidateModels.includes(dynModel)) {
-          candidateModels.push(dynModel);
-        }
-      }
     }
   }
 
